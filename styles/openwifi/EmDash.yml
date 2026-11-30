@@ -1,7 +1,7 @@
 # Project rule, stricter than Google.EmDash: AGENTS.md bans em dashes
 # entirely, while the Google rule only checks spacing around them.
 extends: existence
-message: "No em dashes. Use a comma, a colon, or a separate sentence."
+message: "No em dashes. Use a comma, a pair of commas, or a separate sentence."
 level: error
 nonword: true
 tokens:

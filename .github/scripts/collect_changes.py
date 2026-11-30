@@ -515,9 +515,10 @@ def render_prompt(repo_result, context_path, dry_run=False):
 
                docs(boards): document the rfsoc4x2 and LibreSDR targets
 
-           Add a body explaining why the change was needed, wrapped at 72
-           characters. The body must be accurate. Do not claim the previous text
-           was wrong unless you confirmed that in step 4.
+           Add a body explaining why the change was needed. Do not hard-wrap it.
+           Write each paragraph or list item on one line. The body must be
+           accurate. Do not claim the previous text was wrong unless you
+           confirmed that in step 4.
 
         10. Push the branch and open a pull request against the `master` branch of
             this wiki repository using `gh pr create`. Title the pull request in
