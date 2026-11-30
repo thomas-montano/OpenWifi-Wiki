@@ -16,13 +16,13 @@ openwifi is a full-stack Wi-Fi design that runs on FPGA-based SDR hardware rathe
 
 ### Which 802.11 standards does it support?
 
-802.11a/g and 802.11n (Wi-Fi 4) at 20 MHz in the open-source release. 802.11ax and other advanced features are commercial (see [openwifi.tech](https://openwifi.tech)). A feature-by-feature breakdown, including why there's no Wi-Fi 5, is on [Wi-Fi 4 & Wi-Fi 6 Features](Wi-Fi-4-and-Wi-Fi-6.md).
+802.11a/g and 802.11n (Wi-Fi 4) at 20 MHz in the open-source release. 802.11ax and other advanced features are commercial (see [openwifi.tech](https://openwifi.tech)). A feature-by-feature breakdown, including why there is no Wi-Fi 5, is on [Wi-Fi 4 & Wi-Fi 6 Features](Wi-Fi-4-and-Wi-Fi-6.md).
 
 ### Does it do MIMO or 40 MHz?
 
 Not in the open-source release. openwifi's 11n implements 52 subcarriers, 5/6 coding, and 400 ns short guard interval, for a theoretical 72.2 Mbps single-stream. MIMO, 40 MHz bandwidth, and A-MSDU are **not** supported. A-MPDU aggregation is available experimentally (`./wgd.sh 1`). Full 11n with 4×4 MIMO and 40 MHz channels reaches 600 Mbps. openwifi implements only the single-stream 20 MHz subset.
 
-### Why won't a 2.4 GHz phone connect when 5 GHz works?
+### Why does a 2.4 GHz phone not connect when 5 GHz works?
 
 openwifi is OFDM-only and not backward-compatible with 802.11b, which makes 2.4 GHz association fail. Suppress 11b rates on both ends, or use 5 GHz. See [Operating Modes → About 802.11b](Operating-Modes.md#about-80211b) for details.
 
@@ -34,7 +34,7 @@ The openwifi README also lists 2 MHz for sub-GHz 802.11ah-style work and 10 MHz 
 
 ### The receiver stops working after about two hours. Broken?
 
-No. That's the Xilinx Viterbi decoder evaluation license halting. Reload the FPGA or power-cycle. See [Troubleshooting](Troubleshooting.md#reception-dies-after-2-hours).
+No. That is the Xilinx Viterbi decoder evaluation license halting. Reload the FPGA or power-cycle. See [Troubleshooting](Troubleshooting.md#reception-dies-after-2-hours).
 
 ### Do you need a paid Vivado license?
 
@@ -46,7 +46,7 @@ Yes. The imec [w-iLab.t testbed](https://doc.ilabt.imec.be/ilabt/wilab/tutorials
 
 ### Is an openwifi ASIC planned (for example on SkyWater sky130)?
 
-It's frequently requested, and the team is supportive but not actively working on it. The current focus is maturing the FPGA IP to match commercial chips. A Wi-Fi chip is more complex than it looks, and cheap only because of enormous production volume.
+It is frequently requested, and the team is supportive but not actively working on it. The current focus is maturing the FPGA IP to match commercial chips. A Wi-Fi chip is more complex than it looks, and cheap only because of enormous production volume.
 
 A serious ASIC analysis would need to port many vendor IP cores, including the FFT, Viterbi decoder, FIFOs, RAM and ROM, FIR filters, AXI DMA and AXI-Lite, dividers, and multipliers. Two harder parts are the AD9361 RF interface and the AXI bus coupling to the processor. The AD9361 is an expensive SDR front end that tunes from 70 MHz to 6 GHz, not a cheap dedicated Wi-Fi radio. The AXI bus gives low latency but ties the design to its current platform. The team welcomes a larger organization leading such an effort. See the [ASIC considerations note](https://github.com/open-sdr/openwifi/blob/master/doc/asic/skywater-130-pdk-and-asic-considerations.md) for the full reasoning.
 
@@ -85,11 +85,11 @@ You can also cite the code base:
 A categorized list of research using openwifi (Feature/System, TSN/Real-Time, CSI Sensing/Security, Wi-Fi & Cellular 5G/6G) is in [`doc/publications.md`](https://github.com/open-sdr/openwifi/blob/master/doc/publications.md). Highlights:
 
 - **The founding paper:** Jiao et al., [*openwifi: a free and open-source IEEE802.11 SDR implementation on SoC*](https://www.orca-project.eu/wp-content/uploads/sites/4/2020/03/openwifi-vtc-antwerp-PID1249076.pdf), VTC2020-Spring.
-- **CSI sensing & privacy:** the [CSI fuzzer work](https://doi.org/10.1145/3448300.3468255) (ACM WiSec 2021) and [*Privacy Protection in WiFi Sensing via CSI Fuzzing*](https://ieeexplore.ieee.org/abstract/document/10818006) (IEEE/ACM SEC 2024).
-- **Real-time and TDD:** a line of work on self-interference-free operation and critical TDD turnaround ([WoWMoM 2022](https://hdl.handle.net/1854/LU-8765231), [Computer Communications 2023](https://doi.org/10.1016/j.comcom.2023.06.026)).
-- **Wi-Fi 6 and OFDMA:** experimental OFDMA and cross-technology interference studies ([INFOCOM 2024](https://ieeexplore.ieee.org/document/10620761), [EuCNC 2025](https://hdl.handle.net/1854/LU-01JZ0477NE4D3DQV6R8JCCBFJB)) and a best-paper award at ACM WiNTECH 2025 on [coordinated OFDMA with fiber backhaul](https://arxiv.org/abs/2507.10210).
-- **HLS transceiver design:** accelerating FPGA Wi-Fi prototyping via High-Level Synthesis ([FCCM 2023](https://hdl.handle.net/1854/LU-01H54J3830HK78ZDAH29ZEDJHY), with a [longer version on arXiv](https://arxiv.org/abs/2305.13351)).
-- **LLMs for hardware:** a [case study of LLM-assisted FPGA development](https://arxiv.org/abs/2307.07319) for wireless communication systems.
+- **CSI sensing & privacy:** The [CSI fuzzer work](https://doi.org/10.1145/3448300.3468255) (ACM WiSec 2021) and [*Privacy Protection in WiFi Sensing via CSI Fuzzing*](https://ieeexplore.ieee.org/abstract/document/10818006) (IEEE/ACM SEC 2024).
+- **Real-time and TDD:** A line of work on self-interference-free operation and critical TDD turnaround ([WoWMoM 2022](https://hdl.handle.net/1854/LU-8765231), [Computer Communications 2023](https://doi.org/10.1016/j.comcom.2023.06.026)).
+- **Wi-Fi 6 and OFDMA:** Experimental OFDMA and cross-technology interference studies ([INFOCOM 2024](https://ieeexplore.ieee.org/document/10620761), [EuCNC 2025](https://hdl.handle.net/1854/LU-01JZ0477NE4D3DQV6R8JCCBFJB)) and a best-paper award at ACM WiNTECH 2025 on [coordinated OFDMA with fiber backhaul](https://arxiv.org/abs/2507.10210).
+- **HLS transceiver design:** Accelerating FPGA Wi-Fi prototyping via High-Level Synthesis ([FCCM 2023](https://hdl.handle.net/1854/LU-01H54J3830HK78ZDAH29ZEDJHY), with a [longer version on arXiv](https://arxiv.org/abs/2305.13351)).
+- **LLMs for hardware:** A [case study of LLM-assisted FPGA development](https://arxiv.org/abs/2307.07319) for wireless communication systems.
 
 ## Videos
 
@@ -107,7 +107,7 @@ For setup and usage questions, search this wiki, especially [Getting Started](Ge
 Use the [openwifi issue tracker](https://github.com/open-sdr/openwifi/issues) for reproducible software bugs and the [openwifi-hw issue tracker](https://github.com/open-sdr/openwifi-hw/issues) for reproducible FPGA bugs. Search existing issues first, then include the board, software version, steps to reproduce, expected result, and actual result in a new report.
 
 - **Commercial support & advanced features:** <https://openwifi.tech>
-- **Contributing:** see [Contributing to openwifi](Contributing-to-openwifi.md), with the `CONTRIBUTING.md` in each repo as the authoritative follow-up.
+- **Contributing:** See [Contributing to openwifi](Contributing-to-openwifi.md), with the `CONTRIBUTING.md` in each repo as the authoritative follow-up.
 
 ## Site analytics
 
@@ -127,7 +127,7 @@ Unmarked visits can come from people or from agents that did not add the marker.
 
 ## License
 
-openwifi is dual-licensed. **AGPLv3** covers the open-source release, and [openwifi.tech](https://openwifi.tech) offers commercial licenses and advanced features. Some files are GPL-2.0-or-later or BSD-3-Clause, so check individual files. Third-party components (Analog Devices HDL, Xilinx IP, openofdm) carry their own licenses, and it's your responsibility to comply for your use case. Analog Devices' [compound-license explanation](https://github.com/analogdevicesinc/hdl/blob/master/LICENSE) is a useful model for the situation.
+openwifi is dual-licensed. **AGPLv3** covers the open-source release, and [openwifi.tech](https://openwifi.tech) offers commercial licenses and advanced features. Some files are GPL-2.0-or-later or BSD-3-Clause, so check individual files. Third-party components (Analog Devices HDL, Xilinx IP, openofdm) carry their own licenses, and it is your responsibility to comply for your use case. Analog Devices' [compound-license explanation](https://github.com/analogdevicesinc/hdl/blob/master/LICENSE) is a useful model for the situation.
 
 ## Funding and origin
 

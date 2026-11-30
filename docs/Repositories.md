@@ -98,13 +98,13 @@ The project has four repositories, each with its own job and toolchain.
 
 ## How the pieces fit at build and run time
 
-- **At run time**, three things run on the board. These are the FPGA bitstream (`system_top.bit.bin`), the kernel driver (`sdr.ko` and related modules), and the user-space tools. The driver and tools come from `openwifi`. The bitstream is built from `openwifi-hw` or downloaded from `openwifi-hw-img`.
-- **At build time**, the driver must agree with the FPGA on the **register map**. `openwifi/driver/hw_def.h` holds the addresses the driver writes, while each core's `*_s_axi.v` in `openwifi-hw/ip/` implements the registers in the FPGA. A driver file and its FPGA counterpart usually share a name (`xpu.c` and `xpu.v`). The two repos are versioned together because those definitions must match.
-- **The submodule chain**: `openwifi-hw` pulls in two submodules. The Analog Devices FPGA reference design, [`analogdevicesinc/hdl`](https://github.com/analogdevicesinc/hdl), sits at `adi-hdl/`, and `prepare_adi_lib.sh` checks out its tag `2022_R2`. openwifi is built on top of it. `openofdm` sits at `ip/openofdm_rx/`, pinned to a commit on its `dot11zynq` branch. A fresh `openwifi-hw` clone has these as **empty directories** until you run `./prepare_adi_lib.sh` and `./get_ip_openofdm_rx.sh` (or `git submodule update --init`).
+- **At run time:** Three things run on the board. These are the FPGA bitstream (`system_top.bit.bin`), the kernel driver (`sdr.ko` and related modules), and the user-space tools. The driver and tools come from `openwifi`. The bitstream is built from `openwifi-hw` or downloaded from `openwifi-hw-img`.
+- **At build time:** The driver must agree with the FPGA on the **register map**. `openwifi/driver/hw_def.h` holds the addresses the driver writes, while each core's `*_s_axi.v` in `openwifi-hw/ip/` implements the registers in the FPGA. A driver file and its FPGA counterpart usually share a name (`xpu.c` and `xpu.v`). The two repos are versioned together because those definitions must match.
+- **The submodule chain:** `openwifi-hw` pulls in two submodules. The Analog Devices FPGA reference design, [`analogdevicesinc/hdl`](https://github.com/analogdevicesinc/hdl), sits at `adi-hdl/`, and `prepare_adi_lib.sh` checks out its tag `2022_R2`. openwifi is built on top of it. `openofdm` sits at `ip/openofdm_rx/`, pinned to a commit on its `dot11zynq` branch. A fresh `openwifi-hw` clone has these as **empty directories** until you run `./prepare_adi_lib.sh` and `./get_ip_openofdm_rx.sh` (or `git submodule update --init`).
 
 ## Versions this wiki targets
 
-openwifi pins several toolchains and upstream projects, and they intentionally don't all share a version number. A 2022-era FPGA toolchain paired with a current kernel is normal here. If a build script checks for a version different from the table below, follow the script. Treat this table as a snapshot from the last reconciliation with the repos (**November 2, 2026**). Bumping it when they move is a welcome contribution.
+openwifi pins several toolchains and upstream projects, and they intentionally do not all share a version number. A 2022-era FPGA toolchain paired with a current kernel is normal here. If a build script checks for a version different from the table below, follow the script. Treat this table as a snapshot from the last reconciliation with the repos (**November 2, 2026**). Bumping it when they move is a welcome contribution.
 
 | Component | Target version | Set or pinned in | Notes |
 |---|---|---|---|

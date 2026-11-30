@@ -41,7 +41,7 @@ The **Vivado license** column only matters if you rebuild the FPGA from source. 
 
 ## No hardware? Use the testbed
 
-If you have no board at all, the imec **[w-iLab.t testbed](https://doc.ilabt.imec.be/ilabt/wilab/tutorials/openwifi.html)** offers remote access to openwifi-ready boards (and supports JTAG boot instead of SD-card boot). It lets you try openwifi and develop against real hardware you don't own.
+If you have no board at all, the imec **[w-iLab.t testbed](https://doc.ilabt.imec.be/ilabt/wilab/tutorials/openwifi.html)** offers remote access to openwifi-ready boards (and supports JTAG boot instead of SD-card boot). It lets you try openwifi and develop against real hardware you do not own.
 
 ## Community boards from MicroPhase and HexSDR
 
@@ -122,11 +122,11 @@ You reach the board over the USB OTG link. The board is `192.168.2.1` on that li
 
 ## Board bring-up quirks worth knowing up front
 
-- **ADRV9361-Z7035 low 5 GHz TX power.** Keep nodes close (or plan for attenuation) when testing this board at 5 GHz. This is called out in nearly every [Operating Modes](Operating-Modes.md) walkthrough.
-- **ZCU102 differs from every other board.** It is the only 64-bit (Zynq UltraScale+) board with public images. It uses a different boot chain, with ARM Trusted Firmware BL31 and PMU firmware built by `build_zynqmp_boot_bin.sh`. Its device tree is `system.dts` instead of `devicetree.dts`. It can also hit SD card, RTC, and SODIMM module issues (see [Troubleshooting](Troubleshooting.md)).
-- **neptunesdr** sometimes shows an [`EXT4-fs error` on first boot](Troubleshooting.md#ext4-fs-error-device-mmcblk0p2-on-first-boot). Re-flash with a different imaging tool.
-- **CH341-based UART adapters** (antsdr_e200 and others) may need `sudo apt remove brltty` before [the console device appears](Troubleshooting.md#no-uart-console-device-appears).
-- **PlutoSky R2 is 2.4 GHz only.** The limit is the board's RF front end, not the transceiver chip. The TC1-1-13MX+ balun's passband rolls off above 3 GHz, even though the chip can tune higher. openwifi has been tested on this board only at 2.4 GHz, and 5 GHz is not expected to work.
+- **ADRV9361-Z7035 low 5 GHz TX power:** Keep nodes close (or plan for attenuation) when testing this board at 5 GHz. This is called out in nearly every [Operating Modes](Operating-Modes.md) walkthrough.
+- **ZCU102 differs from every other board:** It is the only 64-bit (Zynq UltraScale+) board with public images. It uses a different boot chain, with ARM Trusted Firmware BL31 and PMU firmware built by `build_zynqmp_boot_bin.sh`. Its device tree is `system.dts` instead of `devicetree.dts`. It can also hit SD card, RTC, and SODIMM module issues (see [Troubleshooting](Troubleshooting.md)).
+- **neptunesdr EXT4 error on first boot:** The board sometimes shows an [`EXT4-fs error` on first boot](Troubleshooting.md#ext4-fs-error-device-mmcblk0p2-on-first-boot). Re-flash with a different imaging tool.
+- **CH341-based UART adapters:** These adapters (antsdr_e200 and others) may need `sudo apt remove brltty` before [the console device appears](Troubleshooting.md#no-uart-console-device-appears).
+- **PlutoSky R2 is 2.4 GHz only:** The limit is the board's RF front end, not the transceiver chip. The TC1-1-13MX+ balun's passband rolls off above 3 GHz, even though the chip can tune higher. openwifi has been tested on this board only at 2.4 GHz, and 5 GHz is not expected to work.
 
 ## The baseband clock per board
 

@@ -16,11 +16,11 @@ openwifi is a **SoftMAC** Wi-Fi design. The word "soft" refers to where the *upp
 
 Layered from top to bottom:
 
-- **Linux user space**: `hostapd`, `wpa_supplicant`, `iw`, `dhclient`, `tcpdump`, plus openwifi's own `sdrctl` tool and helper scripts. The two Wi-Fi daemons are stock builds that reach the driver only through nl80211 and `mac80211`, never directly (see [hostapd and wpa_supplicant](hostapd-and-wpa_supplicant.md)).
-- **Linux kernel (cfg80211 and mac80211)**: the generic Linux wireless stack. It handles the upper MAC and calls into the driver through a fixed API.
-- **openwifi driver (`driver/sdr.c` and related files)**: a SoftMAC driver that implements the mac80211 API and translates it into FPGA register writes and DMA transfers.
-- **FPGA design (the openwifi-hw repo)**: OFDM transmitter and receiver, the CSMA/CA low MAC, and DMA interfaces to the processor.
-- **AD9361 RF front end**: the analog radio (70 MHz to 6 GHz). It connects to the FPGA over the Analog Devices RF interface, and the FPGA controls it in real time over an SPI link.
+- **Linux user space:** `hostapd`, `wpa_supplicant`, `iw`, `dhclient`, `tcpdump`, plus openwifi's own `sdrctl` tool and helper scripts. The two Wi-Fi daemons are stock builds that reach the driver only through nl80211 and `mac80211`, never directly (see [hostapd and wpa_supplicant](hostapd-and-wpa_supplicant.md)).
+- **Linux kernel (cfg80211 and mac80211):** The generic Linux wireless stack. It handles the upper MAC and calls into the driver through a fixed API.
+- **openwifi driver (`driver/sdr.c` and related files):** A SoftMAC driver that implements the mac80211 API and translates it into FPGA register writes and DMA transfers.
+- **FPGA design (the openwifi-hw repo):** OFDM transmitter and receiver, the CSMA/CA low MAC, and DMA interfaces to the processor.
+- **AD9361 RF front end:** The analog radio (70 MHz to 6 GHz). It connects to the FPGA over the Analog Devices RF interface, and the FPGA controls it in real time over an SPI link.
 
 Because the driver registers a normal Linux network interface (`sdr0`), every tool that works with a commercial card also works with openwifi.
 
@@ -60,7 +60,7 @@ Because the driver registers a normal Linux network interface (`sdr0`), every to
     <path d="M330,482 V512 H215 V560" marker-start="url(#ow-arrow)" marker-end="url(#ow-arrow)"/>
     <path d="M430,482 V512 H545 V560" marker-start="url(#ow-arrow)" marker-end="url(#ow-arrow)"/>
     <!-- PL fabric <-> rf : the whole FPGA fabric interfaces to RF
-         (I/Q via the iq_intf/adc/dac blocks, gain/AGC via xpu) -->
+         (IQ via the iq_intf/adc/dac blocks, gain/AGC via xpu) -->
     <path d="M380,650 V712" marker-start="url(#ow-arrow)" marker-end="url(#ow-arrow)"/>
   </g>
 
@@ -68,7 +68,7 @@ Because the driver registers a normal Linux network interface (`sdr0`), every to
   <g font-size="11.5" fill="currentColor" fill-opacity="0.7">
     <text x="396" y="356" text-anchor="start">AXI bus:</text>
     <text x="396" y="371" text-anchor="start">register writes + DMA</text>
-    <text x="396" y="676" text-anchor="start">I/Q samples ·</text>
+    <text x="396" y="676" text-anchor="start">IQ samples ·</text>
     <text x="396" y="691" text-anchor="start">realtime gain/AGC</text>
   </g>
 
@@ -114,11 +114,11 @@ For the probe sequence, board auto-detection, the TX rings and RX cyclic buffer,
 
 The FPGA design decomposes into modules whose names match their source files (in `openwifi-hw/ip/`). These five names cover most of the register documentation:
 
-- **`openofdm_tx`**: the OFDM transmitter. Turns a MAC frame into baseband IQ samples (PHY header, pilots, scrambling, modulation). Based on original openwifi work.
-- **`openofdm_rx`**: the OFDM receiver. Detects the preamble, synchronizes, estimates the channel, equalizes, and decodes (including a Xilinx Viterbi decoder). Derived from the [openofdm](https://github.com/open-sdr/openofdm) project (originally by [jhshi](https://github.com/jhshi/openofdm), with openwifi's improvements on the `dot11zynq` branch).
-- **`tx_intf`**: the transmit interface. It handles DMA from the processor into per-queue FIFOs and holds the TX BRAM that `openofdm_tx` reads the frame from. It also feeds the modulated IQ out to the DAC, applies the per-packet PHY configuration, and hosts the four hardware TX queues.
-- **`rx_intf`**: the receive interface. It unpacks the ADC samples into IQ streams for `openofdm_rx` and takes the decoded packets and side-channel data back. It then attaches metadata (TSF timestamp, RSSI, length, MCS, FCS status) and DMAs the packets up to the processor.
-- **`xpu`**: the "eXtensible Processing Unit," which holds the **real-time low MAC**. Its timing logic covers the CSMA/CA state machine, NAV, DIFS, SIFS, EIFS, and the TSF timer. It also handles hardware ACK generation and reception, retransmission, RTS/CTS, packet filtering, and the time-slicing gates for the TX queues. Anything that has to happen within microseconds is implemented in `xpu`.
+- **`openofdm_tx`:** The OFDM transmitter. Turns a MAC frame into baseband IQ samples (PHY header, pilots, scrambling, modulation). Based on original openwifi work.
+- **`openofdm_rx`:** The OFDM receiver. Detects the preamble, synchronizes, estimates the channel, equalizes, and decodes (including a Xilinx Viterbi decoder). Derived from the [openofdm](https://github.com/open-sdr/openofdm) project (originally by [jhshi](https://github.com/jhshi/openofdm), with openwifi's improvements on the `dot11zynq` branch).
+- **`tx_intf`:** The transmit interface. It handles DMA from the processor into per-queue FIFOs and holds the TX BRAM that `openofdm_tx` reads the frame from. It also feeds the modulated IQ out to the DAC, applies the per-packet PHY configuration, and hosts the four hardware TX queues.
+- **`rx_intf`:** The receive interface. It unpacks the ADC samples into IQ streams for `openofdm_rx` and takes the decoded packets and side-channel data back. It then attaches metadata (TSF timestamp, RSSI, length, MCS, FCS status) and DMAs the packets up to the processor.
+- **`xpu`:** The "eXtensible Processing Unit," which holds the **real-time low MAC**. Its timing logic covers the CSMA/CA state machine, NAV, DIFS, SIFS, EIFS, and the TSF timer. It also handles hardware ACK generation and reception, retransmission, RTS/CTS, packet filtering, and the time-slicing gates for the TX queues. Anything that has to happen within microseconds is implemented in `xpu`.
 
 The **`side_ch`** (side channel) module serves the research features (CSI and IQ capture) and is described on the [Research Features](Research-Features.md) page.
 
@@ -245,8 +245,8 @@ The 64-bit TSF (Timing Synchronization Function) timer is defined by the 802.11 
 
 openwifi drives the AD9361 in **FDD mode with identical TX and RX frequencies**, and controls the AD9361 TX chain in real time over an FPGA SPI link (`openwifi-hw/ip/xpu/src/spi.v`). The TX local oscillator (or an RF switch) is turned **on just before** a transmit packet and **off just after** it.
 
-- **No LO leakage during receive.** Turning off the TX chain keeps its local oscillator from leaking into the receiver. For [CSI radar and loopback](Research-Features.md#csi-radar-full-duplex-self-sensing), openwifi instead unmutes the receiver during its own transmission.
-- **Fast TX-to-RX turnaround** (about 0.6 µs) helps meet the tight SIFS and hardware ACK timing. SIFS is 10 µs in 2.4 GHz and 16 µs in 5 GHz.
+- **No LO leakage during receive:** Turning off the TX chain keeps its local oscillator from leaking into the receiver. For [CSI radar and loopback](Research-Features.md#csi-radar-full-duplex-self-sensing), openwifi instead unmutes the receiver during its own transmission.
+- **Fast TX-to-RX turnaround:** About 0.6 µs, which helps meet the tight SIFS and hardware ACK timing. SIFS is 10 µs in 2.4 GHz and 16 µs in 5 GHz.
 
 The IQ rate between the AD9361 and the FPGA is 40 Msps. The FPGA decimates and interpolates it to the 20 Msps that the Wi-Fi baseband uses. The **FPGA baseband clock is derived from the AD9361 clock**, so RF and baseband never drift relative to each other. This design replaced the older "offset tuning" approach. It gives openwifi its good EVM, spectral mask conformance, sensitivity, and RSSI accuracy.
 
@@ -260,7 +260,7 @@ The configuration points of this RF and digital chain are spread across the AD93
 
 ## What openwifi implements of 802.11a/g/n
 
-openwifi implements 802.11a/g (legacy OFDM) and a **single-stream 20 MHz subset of 802.11n (Wi-Fi 4)**. Which 11n improvements it does and doesn't have sets its performance envelope. 802.11n added five PHY improvements on top of 802.11a/g's 54 Mbps ceiling:
+openwifi implements 802.11a/g (legacy OFDM) and a **single-stream 20 MHz subset of 802.11n (Wi-Fi 4)**. Which 11n improvements it does and does not have sets its performance envelope. 802.11n added five PHY improvements on top of 802.11a/g's 54 Mbps ceiling:
 
 | 802.11n improvement | Effect | openwifi? |
 |---|---|---|
@@ -307,7 +307,7 @@ A driver file and its FPGA counterpart usually share a name (`xpu.c` and `xpu.v`
 
 ## Two communication channels between driver and user space
 
-1. **`sdrctl`**: an `nl80211` testmode command, routed through the standard `nl80211 → cfg80211 → mac80211` path and handled by `openwifi_testmode_cmd()` in `sdrctl_intf.c`. Use it to issue commands and to read and write registers.
-2. **sysfs**: driver variables exposed as virtual files (via `sysfs_intf.c`). Use it for statistics and for scripts. On the ZCU102 these files live under `/sys/devices/platform/fpga-axi@0/fpga-axi@0:sdr`, on other boards under `/sys/devices/soc0/fpga-axi@0/fpga-axi@0:sdr`.
+1. **`sdrctl`:** An `nl80211` testmode command, routed through the standard `nl80211 → cfg80211 → mac80211` path and handled by `openwifi_testmode_cmd()` in `sdrctl_intf.c`. Use it to issue commands and to read and write registers.
+2. **sysfs:** Driver variables exposed as virtual files (via `sysfs_intf.c`). Use it for statistics and for scripts. On the ZCU102 these files live under `/sys/devices/platform/fpga-axi@0/fpga-axi@0:sdr`, on other boards under `/sys/devices/soc0/fpga-axi@0/fpga-axi@0:sdr`.
 
 [The Linux Driver](Driver-Architecture.md#two-channels-to-user-space) describes both in detail. It also shows how the register category is packed into the upper 16 bits of the address, and which categories never reach the FPGA.

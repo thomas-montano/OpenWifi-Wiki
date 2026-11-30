@@ -4,7 +4,7 @@ description: 'sdrctl reference for openwifi: FPGA register access, TX power and 
 
 # sdrctl and Runtime Control
 
-`sdrctl` is openwifi's own command-line tool for the things standard Linux Wi-Fi tools can't reach: FPGA registers, arbitrary TX and RX frequencies, TX attenuation, and MAC-address-based time slicing. It's implemented as an `nl80211` testmode command and reaches the driver (`openwifi_testmode_cmd()` in `sdrctl_intf.c`) through the normal `nl80211 → cfg80211 → mac80211` path.
+`sdrctl` is openwifi's own command-line tool for the things standard Linux Wi-Fi tools cannot reach: FPGA registers, arbitrary TX and RX frequencies, TX attenuation, and MAC-address-based time slicing. It is implemented as an `nl80211` testmode command and reaches the driver (`openwifi_testmode_cmd()` in `sdrctl_intf.c`) through the normal `nl80211 → cfg80211 → mac80211` path.
 
 All commands run **on the board**, from the `openwifi` directory.
 
@@ -137,7 +137,7 @@ A successful `get` prints the register's current value. If a command fails, the 
 ./sdrctl dev sdr0 get reg xpu 11        # read first
 ./sdrctl dev sdr0 set reg xpu 11 9      # bit3=1 + bits2-0=001 ⇒ max 1 retransmission
 ./sdrctl dev sdr0 set reg xpu 11 16     # bit4=1 ⇒ disable auto ACK TX (after RX)
-./sdrctl dev sdr0 set reg xpu 11 32     # bit5=1 ⇒ don't expect ACK RX (after TX)
+./sdrctl dev sdr0 set reg xpu 11 32     # bit5=1 ⇒ do not expect ACK RX (after TX)
 ./sdrctl dev sdr0 set reg xpu 11 48     # disable both ACK TX and RX
 ./sdrctl dev sdr0 set reg xpu 11 25     # 11001: keep the retx setting AND disable ACK TX
 ```
@@ -182,7 +182,7 @@ openwifi can gate each of its four TX queues to part of a repeating time cycle, 
 
 | `para_name` | Meaning |
 |---|---|
-| `slice_idx` | Which slice (0–3) subsequent commands configure. **Set to 4 when done to synchronize all slices**, otherwise slice start and end times won't line up. |
+| `slice_idx` | Which slice (0–3) subsequent commands configure. **Set to 4 when done to synchronize all slices**, otherwise slice start and end times will not line up. |
 | `addr` | Target MAC for this slice (last 32 bits, for example `b94cb1c1` for `6c:fd:b9:4c:b1:c1`) |
 | `slice_total` | Cycle length in µs (for example `49999` for 50 ms) |
 | `slice_start` | Slice start time in µs (for example `10000` for 10 ms) |

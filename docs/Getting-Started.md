@@ -14,7 +14,7 @@ This page takes you from an empty SD card to a working openwifi access point tha
 - An SD card that is 16 GB or larger.
 - Two antennas for 2.4 and 5 GHz, or SMA cables with at least 30 dB of attenuation for conducted tests.
 - An Ethernet cable between the board and your PC.
-- Optionally a USB-UART cable for a serial console, which helps a lot when networking doesn't come up.
+- Optionally a USB-UART cable for a serial console, which helps a lot when networking does not come up.
 
 **Supported boards.** The most common ones are below. The full matrix, per-board hardware notes, and the GPIO and LED debug map are on the [Supported Boards](Supported-Boards.md) page.
 
@@ -64,7 +64,7 @@ This page takes you from an empty SD card to a working openwifi access point tha
 3. Configure the card for your board (do this on your PC before first boot):
     - Copy everything from `BOOT/openwifi/<board_name>/` into the root of the `BOOT` partition.
     - Delete `rootfs/root/kernel_modules` if it exists.
-    - Delete `rootfs/etc/network/interfaces.new` if it exists (a common cause of "can't ssh to the board").
+    - Delete `rootfs/etc/network/interfaces.new` if it exists (a common cause of "cannot ssh to the board").
 
     !!! info "Only delete these if they exist"
         The `rootfs` partition is ext4, which Windows and macOS cannot mount without extra tooling (WSL or an ext4 driver). Neither deletion is required for the board to boot. `rootfs/root/kernel_modules` is a staging directory that `setup_once.sh` deletes and rebuilds anyway.

@@ -40,9 +40,9 @@ openwifi is a Linux **platform driver** rather than a PCI or USB device. With no
 
 `openwifi_dev_probe()` in `sdr.c` runs at load time and does roughly this:
 
-1. **Match the device-tree node.** The driver binds to `compatible = "sdr,sdr"`. No matching node means no probe, which is the usual cause of "the module loaded but `sdr0` never appeared." Check `dmesg` for probe errors (see [Driver dmesg logging](Troubleshooting.md#driver-dmesg-logging)).
-2. **Allocate the mac80211 device** with `ieee80211_alloc_hw()` against `openwifi_ops`.
-3. **Detect the board.** The driver reads the **`model` string of the device-tree root** and matches on substrings:
+1. **Match the device-tree node:** The driver binds to `compatible = "sdr,sdr"`. No matching node means no probe, which is the usual cause of "the module loaded but `sdr0` never appeared." Check `dmesg` for probe errors (see [Driver dmesg logging](Troubleshooting.md#driver-dmesg-logging)).
+2. **Allocate the mac80211 device:** The driver calls `ieee80211_alloc_hw()` with `openwifi_ops`.
+3. **Detect the board:** The driver reads the **`model` string of the device-tree root** and matches on substrings:
 
     | Condition | `hardware_type` | `fpga_type` |
     |---|---|---|
@@ -53,11 +53,11 @@ openwifi is a Linux **platform driver** rather than a PCI or USB device. With no
     | No model string and no `lmk` node | `UNKNOWN_HARDWARE` | `SMALL_FPGA` |
 
     `LARGE_FPGA` covers `ZCU102`, `Z7035`, `ZC706`, and the RFSoC4x2, and everything else is `SMALL_FPGA`. With this detection, capture-buffer length and similar limits adapt to each board without configuration. See [Supported Boards](Supported-Boards.md).
-4. **Find the AD9361.** On every board except the RFSoC4x2, the driver locates the `ad9361-phy` device on the SPI bus and the `cf-ad9361-dds-core-lpc` platform device. It keeps handles to the ADI PHY and DDS state so it can call into the standard Analog Devices IIO driver later (`ad9361_set_tx_atten`, `ad9361_do_calib_run`, and so on). A missing or unprobed AD9361 driver fails the openwifi probe outright. The ADI kernel patches are therefore a prerequisite.
+4. **Find the AD9361:** On every board except the RFSoC4x2, the driver locates the `ad9361-phy` device on the SPI bus and the `cf-ad9361-dds-core-lpc` platform device. It keeps handles to the ADI PHY and DDS state so it can call into the standard Analog Devices IIO driver later (`ad9361_set_tx_atten`, `ad9361_do_calib_run`, and so on). A missing or unprobed AD9361 driver fails the openwifi probe outright. The ADI kernel patches are therefore a prerequisite.
 The DMA channels and interrupts are not claimed at probe time. `openwifi_start()` claims them each time the interface comes up (`ifconfig sdr0 up`):
 
-- **DMA channels**, requested by name: `rx_dma_s2mm` and `tx_dma_mm2s`.
-- **Interrupts.** The RX packet interrupt is device-tree interrupt index **1** (`sdr,rx_pkt_intr`) and the TX interrupt is index **3** (`sdr,tx_itrpt`), both registered `IRQF_SHARED`.
+- **DMA channels:** The driver requests `rx_dma_s2mm` and `tx_dma_mm2s` by name.
+- **Interrupts:** The RX packet interrupt is device-tree interrupt index **1** (`sdr,rx_pkt_intr`) and the TX interrupt is index **3** (`sdr,tx_itrpt`), both registered `IRQF_SHARED`.
 
 The driver also takes two module parameters worth knowing. `test_mode` uses bit 0 to enable A-MPDU aggregation, which is what `./wgd.sh 1` sets, and bit 1 to advertise short guard interval (see [Wi-Fi 4 & Wi-Fi 6 Features](Wi-Fi-4-and-Wi-Fi-6.md#short-guard-interval)). `init_tx_att` is the initial TX attenuation in thousandths of a dB, so 3000 means 3 dB.
 
@@ -72,7 +72,7 @@ Linux hands `openwifi_tx()` one frame at a time. The driver keeps **four TX ring
 The sequence:
 
 1. `openwifi_tx()` reads the frame length, MCS, and unicast status from the 802.11 header and mac80211 metadata. It determines whether the frame needs an ACK, how many retransmissions the FPGA may attempt, whether RTS/CTS or CTS-to-self protection applies, and whether to insert a sequence number.
-2. **Queue selection.** By default `drv_ring_idx = prio`, taken straight from `skb_get_queue_mapping()`. If a slice configuration is active (`priv->slice_idx != 0xFFFFFFFF`), the driver instead matches the frame's destination address against `dest_mac_addr_queue_map[]`. It picks the queue that owns that MAC, or falls back to the Linux priority if no address matches. This is the driver half of [MAC-address time slicing](sdrctl-and-Runtime-Control.md#time-slicing-network-slicing).
+2. The driver selects the queue. By default `drv_ring_idx = prio`, taken straight from `skb_get_queue_mapping()`. If a slice configuration is active (`priv->slice_idx != 0xFFFFFFFF`), the driver instead matches the frame's destination address against `dest_mac_addr_queue_map[]`. It picks the queue that owns that MAC, or falls back to the Linux priority if no address matches. This is the driver half of [MAC-address time slicing](sdrctl-and-Runtime-Control.md#time-slicing-network-slicing).
 3. The driver advances `ring->bd_wr_idx` and writes the per-packet FPGA configuration so the FPGA generates the right PHY header. It then starts a DMA transfer into the chosen hardware queue.
 4. The packet does not necessarily go out yet. The `xpu` core releases it when CSMA/CA allows.
 5. When the FPGA finishes, it raises the TX interrupt. `openwifi_tx_interrupt()` reads back the result and recovers the priority and queue index from the status register bits. It learns whether an ACK came back and how many retransmissions happened, and reports this to Linux with `ieee80211_tx_status_irqsafe()`.

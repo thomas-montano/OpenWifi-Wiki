@@ -10,18 +10,18 @@ openwifi is an open project and welcomes contributions: driver fixes, FPGA impro
 
 Before your **first** contribution to any openwifi repository, you must sign a **CLA** (generated with the [Project Harmony](http://www.harmonyagreements.org/) framework) and email it to **`Filip.Louagie@UGent.be`**:
 
-- **Individual CLA**: for contributions you make personally.
-- **Entity CLA**: if you contribute on behalf of a company or organization.
+- **Individual CLA:** For contributions you make personally.
+- **Entity CLA:** If you contribute on behalf of a company or organization.
 
-The forms are linked from each repository's `CONTRIBUTING.md` (for example, [openwifi/CONTRIBUTING.md](https://github.com/open-sdr/openwifi/blob/master/CONTRIBUTING.md)). It's a one-time step and covers all the openwifi repos.
+The forms are linked from each repository's `CONTRIBUTING.md` (for example, [openwifi/CONTRIBUTING.md](https://github.com/open-sdr/openwifi/blob/master/CONTRIBUTING.md)). It is a one-time step and covers all the openwifi repos.
 
 ## 2. Set up a development environment
 
-- **Clone the repos you'll work in** (see [The Repositories](Repositories.md) for what lives where): [openwifi](https://github.com/open-sdr/openwifi) for the driver/software, [openwifi-hw](https://github.com/open-sdr/openwifi-hw) for the FPGA. Prebuilt bitstreams are in [openwifi-hw-img](https://github.com/open-sdr/openwifi-hw-img).
+- **Repositories:** Clone the repos you will work in (see [The Repositories](Repositories.md) for what lives where): [openwifi](https://github.com/open-sdr/openwifi) for the driver/software, [openwifi-hw](https://github.com/open-sdr/openwifi-hw) for the FPGA. Prebuilt bitstreams are in [openwifi-hw-img](https://github.com/open-sdr/openwifi-hw-img).
 - **Tools:** **Vivado 2022.2 with Vitis** for FPGA and kernel builds, plus host packages `flex bison libssl-dev device-tree-compiler u-boot-tools`. Some boards need a paid Vivado license to rebuild the FPGA, while Zynq-7020 boards use the free tier (see [Supported Boards](Supported-Boards.md)).
-- **Environment variables** most build scripts expect: `XILINX_DIR`, `OPENWIFI_HW_IMG_DIR`, `BOARD_NAME` (see [Environment Setup → Environment variables](Development-Environment-Setup.md#environment-variables)).
+- **Environment variables:** Most build scripts expect `XILINX_DIR`, `OPENWIFI_HW_IMG_DIR`, and `BOARD_NAME` (see [Environment Setup → Environment variables](Development-Environment-Setup.md#environment-variables)).
 - **Build guides:** [Software Development Workflow](Software-Development-Workflow.md) (driver + live reload), [FPGA Development](FPGA-Development.md) (bitstream, IP cores, simulation), [Boot, Kernel & Device Tree](Boot-Kernel-Device-Tree.md), and [Building SD Images](Building-SD-Images.md).
-- **No hardware?** The imec [w-iLab.t testbed](https://doc.ilabt.imec.be/ilabt/wilab/tutorials/openwifi.html) offers remote access to openwifi boards.
+- **Without hardware:** The imec [w-iLab.t testbed](https://doc.ilabt.imec.be/ilabt/wilab/tutorials/openwifi.html) offers remote access to openwifi boards.
 
 ## 3. Which repository does this change belong in?
 
@@ -39,7 +39,7 @@ openwifi is [split across several repos](Repositories.md) by toolchain, so the f
 
 ## 4. Propose the change
 
-- **Discuss large changes first** in the tracker of the repo your change belongs to, for example [openwifi Discussions](https://github.com/open-sdr/openwifi/discussions) or [openwifi-hw Issues](https://github.com/open-sdr/openwifi-hw/issues), so effort isn't wasted.
+- **Discuss large changes first** in the tracker of the repo your change belongs to, for example [openwifi Discussions](https://github.com/open-sdr/openwifi/discussions) or [openwifi-hw Issues](https://github.com/open-sdr/openwifi-hw/issues), so effort is not wasted.
 - **Match the surrounding code style** and keep changes focused.
 - **Open a pull request** against the relevant repository, referencing any related issue. Make sure the CLA (step 1) is on file first.
 

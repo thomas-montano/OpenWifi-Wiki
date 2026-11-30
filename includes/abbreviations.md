@@ -108,7 +108,6 @@
 *[MIMO]: Multiple-Input Multiple-Output: multiple spatial streams (not supported in the open-source release).
 *[MLME]: MAC Sublayer Management Entity: the 802.11 management functions (scanning, authentication, association), run by mac80211 for openwifi.
 *[MPDU]: MAC Protocol Data Unit: a single 802.11 MAC frame. Several MPDUs are packed together in an A-MPDU.
-*[MSPS]: Mega-samples per second.
 *[Msps]: Mega-samples per second.
 *[minstrel_ht]: The default Linux mac80211 rate-control algorithm.
 *[NAV]: Network Allocation Vector: the virtual carrier-sense timer set by RTS/CTS.
@@ -162,7 +161,7 @@
 *[UDP]: User Datagram Protocol: the connectionless IP transport (side-channel streaming, iperf tests).
 *[UHD]: USRP Hardware Driver: Ettus/NI's SDR driver framework (unrelated to openwifi's Wi-Fi operation).
 *[VCXO]: Voltage-Controlled Crystal Oscillator: a tunable reference clock on some boards.
-*[VDMA]: Video DMA: a Xilinx AXI DMA variant openwifi doesn't use (but one kernel patch works around it).
+*[VDMA]: Video DMA: a Xilinx AXI DMA variant openwifi does not use (but one kernel patch works around it).
 *[VHT]: Very High Throughput: the 802.11ac (Wi-Fi 5) feature set (not implemented by openwifi).
 *[Viterbi]: The decoder for the convolutional FEC on receive (its eval license halts RX after ~2 hours).
 *[Vivado]: Xilinx's FPGA design tool (openwifi targets Vivado 2022.2).

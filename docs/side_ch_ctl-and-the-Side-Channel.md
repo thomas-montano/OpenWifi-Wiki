@@ -6,7 +6,7 @@ description: 'side_ch_ctl and the openwifi side channel: loading side_ch.ko for 
 
 `side_ch_ctl` is openwifi's command-line tool for the **side channel**, an FPGA capture engine separate from the normal packet path. It pulls CSI, equalizer output, frequency offset, raw IQ, AGC gain, and RSSI from the receiver.
 
-It is the sibling of [`sdrctl`](sdrctl-and-Runtime-Control.md), but it takes a different route into the hardware. `sdrctl` reaches `sdr.ko` through Linux's `nl80211` testmode path. `side_ch_ctl` instead talks over a plain netlink socket to **`side_ch.ko`**, a separate kernel module that owns the `side_ch` core's 32 registers and its DMA channel. The two tools are independent. `sdrctl` can't see side-channel registers, and `side_ch_ctl` can't see the FPGA modules that `sdrctl` reaches.
+It is the sibling of [`sdrctl`](sdrctl-and-Runtime-Control.md), but it takes a different route into the hardware. `sdrctl` reaches `sdr.ko` through Linux's `nl80211` testmode path. `side_ch_ctl` instead talks over a plain netlink socket to **`side_ch.ko`**, a separate kernel module that owns the `side_ch` core's 32 registers and its DMA channel. The two tools are independent. `sdrctl` cannot see side-channel registers, and `side_ch_ctl` cannot see the FPGA modules that `sdrctl` reaches.
 
 This page is the tool and register reference. For the workflows that use it, CSI, CSI radar, the CSI fuzzer, IQ capture, and loopback testing, see [Research Features](Research-Features.md).
 
@@ -86,7 +86,7 @@ The driver clamps `iq_len_init` to **8187** (derived below). It does not know ab
 
 ### What `insmod` leaves behind
 
-`dev_probe()` arms the core with working defaults. It sets capture-everything matching (register 1 = `0x0001`) and loads `num_eq` into register 4. In IQ mode it also enables the capture (register 3 = 1), sets a `pre_trigger_len` of 8190, and selects the FCS trigger (register 8 = 0). It then pulses a full reset via register 0. In CSI mode it leaves the trigger register pointing at an RSSI condition that can never fire, since CSI capture doesn't use it.
+`dev_probe()` arms the core with working defaults. It sets capture-everything matching (register 1 = `0x0001`) and loads `num_eq` into register 4. In IQ mode it also enables the capture (register 3 = 1), sets a `pre_trigger_len` of 8190, and selects the FCS trigger (register 8 = 0). It then pulses a full reset via register 0. In CSI mode it leaves the trigger register pointing at an RSSI condition that can never fire, since CSI capture does not use it.
 
 ### Small-BRAM boards
 
@@ -145,11 +145,11 @@ Both radixes work on every register, so the choice is only about readability. Th
 
 ### What the parser accepts
 
-- **Lowercase only.** `WH3D987` is rejected. The uppercase branches exist in `side_ch_ctl.c` but are commented out.
-- **The register index must be 0 to 31**, else you get `Invalid register index (should be 0~31)!`. `side_ch.ko` does not re-check this, so this check is the only protection against a write past the register file.
-- **The whole string must be 1 to 31 characters.**
-- **A malformed `g` interval falls back to 100 ms** with a warning instead of failing, so a typo like `gfoo` polls at the default rather than exiting.
-- A read needs at least 3 characters, a write at least 5 (`wh3d9` is the shortest legal write).
+- **Lowercase only:** `WH3D987` is rejected. The uppercase branches exist in `side_ch_ctl.c` but are commented out.
+- **Register index 0 to 31:** Any other index gives `Invalid register index (should be 0~31)!`. `side_ch.ko` does not re-check this, so this check is the only protection against a write past the register file.
+- **String length:** The whole string must be 1 to 31 characters.
+- **Malformed `g` interval:** It falls back to 100 ms with a warning instead of failing, so a typo like `gfoo` polls at the default rather than exiting.
+- **Minimum length:** A read needs at least 3 characters, a write at least 5 (`wh3d9` is the shortest legal write).
 
 !!! note "The `h`/`s` register-type letter makes no difference"
     The register-type letter (`h` hardware, `s` software) is parsed and sent to the kernel, but `side_ch.ko` ignores it and touches the same register either way: `rh20` and `rs20` are identical. Use `h`. The distinction is vestigial.
@@ -163,7 +163,7 @@ Two flags that appear in no app note:
 ./side_ch_ctl rh20 1                # "value only": print just the number
 ```
 
-`-s` sets the UDP destination. It defaults to **192.168.10.1**, and the port is fixed at **4000**. Any other extra argument turns on value-only mode, which drops the `parse:`/`tx:`/`rx:` lines and prints the bare value. That's what you want when reading a register from a script. (The `1` above is a convention, any extra argument works.)
+`-s` sets the UDP destination. It defaults to **192.168.10.1**, and the port is fixed at **4000**. Any other extra argument turns on value-only mode, which drops the `parse:`/`tx:`/`rx:` lines and prints the bare value. That is what you want when reading a register from a script. (The `1` above is a convention, any extra argument works.)
 
 ## What `g` does
 
@@ -199,7 +199,7 @@ These are the `side_ch` core's `slv_regN` in `side_ch.v`. Several registers **me
 |---|---|---|
 | 0 | both | Reset, per bit, write 1 to hold: bit0 the DMA-to-PS stream, bit2 the capture FSM. (bit1 is an unused reset of the AXI-Stream slave interface (S-AXIS).) |
 | 1 | both | Config. bits1-0 start mode: **1 = normal** (transfer starts when reg 2 is written), 0 = S-AXIS loopback, 2 = external trigger, 3 = off. bit4 endless mode. bit12 FC match, bit13 addr1 match, bit14 addr2 match. |
-| 2 | both | Symbol count for the next DMA transfer. **Writing it starts the transfer**: that's what "start mode 1" means. `side_ch.ko` writes it on every `g` poll, so you never touch it. |
+| 2 | both | Symbol count for the next DMA transfer. **Writing it starts the transfer**, which is what "start mode 1" means. `side_ch.ko` writes it on every `g` poll, so you never touch it. |
 | 3 | IQ | bit0 enables IQ capture. bits5-4 pick what each sample carries: `0` = antenna 0 IQ + AGC gain + status, `1` = antenna 0 **and** antenna 1 IQ (dual-antenna capture), `2` = antenna 0 IQ + AGC gain + a status word with `tx_control_state` and Frame Control instead. |
 | 4 | CSI | bits3-0 `num_eq` (0–8). Set via `num_eq_init`, not here. |
 | 4 | IQ | bit4 drops the "packet needs ACK" requirement from the TX triggers (for trigger 3 it adds the requirement instead, see [the trigger notes](#trigger-reference-register-8)). bits2-0 are a PPDU-format target reserved for 11ax and unused today. |
@@ -237,7 +237,7 @@ In IQ mode, register 8 picks the one condition that fires a capture. `./side_ch_
 | 0 | Decoding finishes with FCS pass or fail. With reg 5 bit0 set, it free-runs instead. |
 | 1 | Decoding finishes with FCS pass |
 | 2 | Decoding finishes with FCS fail |
-| 3 | The first IQ of a transmitted packet reaches the DAC, and it isn't a retransmission |
+| 3 | The first IQ of a transmitted packet reaches the DAC, and it is not a retransmission |
 | 4 | SIGNAL-field (PHY header) checksum passes |
 | 5 | SIGNAL-field (PHY header) checksum fails |
 | 6 | SIGNAL field checked, and the packet is HT |
@@ -269,10 +269,10 @@ In IQ mode, register 8 picks the one condition that fires a capture. `./side_ch_
 
 Before you rely on this table:
 
-- **Free-run is trigger 0 only.** `wh8d0` alone still waits for a decode. Pair it with `wh5d1` to stream continuously.
-- **Trigger 25 reinterprets the match bits.** Register 1's bits 13 and 14 still mean addr1 and addr2 match, but bit12 selects a **phy_type** match here rather than a Frame Control match.
-- **Reg 4 bit4 works the other way around for trigger 3.** For triggers 22, 23, 26, 27, and 31 the bit removes the needs-ACK requirement, as its name (`disable_tx_pkt_need_ack_check`) suggests. Trigger 3 defaults to firing on every transmission, and setting the bit adds the requirement, narrowing the capture to packets that expect an ACK.
-- **Capturing your own signal off the air needs the receiver unmuted.** openwifi mutes the RX baseband during its own transmission, so a TX trigger with IQ source 0 (received IQ) records silence. Unmute it first: `./sdrctl dev sdr0 set reg xpu 1 1`.
+- **Free-run is trigger 0 only:** `wh8d0` alone still waits for a decode. Pair it with `wh5d1` to stream continuously.
+- **Trigger 25 reinterprets the match bits:** Register 1's bits 13 and 14 still mean addr1 and addr2 match, but bit12 selects a **phy_type** match here rather than a Frame Control match.
+- **Reg 4 bit4 works the other way around for trigger 3:** For triggers 22, 23, 26, 27, and 31 the bit removes the needs-ACK requirement, as its name (`disable_tx_pkt_need_ack_check`) suggests. Trigger 3 defaults to firing on every transmission, and setting the bit adds the requirement, narrowing the capture to packets that expect an ACK.
+- **Capturing your own signal off the air needs the receiver unmuted:** openwifi mutes the RX baseband during its own transmission, so a TX trigger with IQ source 0 (received IQ) records silence. Unmute it first: `./sdrctl dev sdr0 set reg xpu 1 1`.
 
 ## Event counters (registers 26–31)
 

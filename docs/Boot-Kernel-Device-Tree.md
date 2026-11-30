@@ -239,8 +239,8 @@ git log --oneline $OLD_REV..HEAD -- ../adi-linux ../adi-linux-64 ../kernel_boot 
 
 If git reports an unknown revision and the value starts with `0`, drop the leading `0` and try again. If the value was `ffffffff`, you have no old revision to compare against, so treat the kernel as changed.
 
-- **Same release string and no commits listed:** the board's kernel is still correct. Continue with step 3.
-- **Different release string, or any commit listed:** update the kernel first. Follow steps 1 to 6 of [Updating a board to a newly built kernel](#updating-a-board-to-a-newly-built-kernel), then come back to step 3 here. Skip steps 7 and 8 of that page, because step 6 here installs the driver together with the new FPGA image.
+- **Same release string and no commits listed:** The board's kernel is still correct. Continue with step 3.
+- **Different release string, or any commit listed:** Update the kernel first. Follow steps 1 to 6 of [Updating a board to a newly built kernel](#updating-a-board-to-a-newly-built-kernel), then come back to step 3 here. Skip steps 7 and 8 of that page, because step 6 here installs the driver together with the new FPGA image.
 
 #### 3. Back up the board's openwifi directory
 
@@ -635,7 +635,7 @@ scp adi-linux-64/net/mac80211/mac80211.ko root@$BOARD_IP:/root/kernel_modules/
 Then reload on the board. The usual way is to re-run `./wgd.sh` in `/root/openwifi/`, which `rmmod`s and `insmod`s `sdr` plus its five sub-core modules from that directory in the right order. To reload a single module by hand, `insmod` it by path (the openwifi stack) or `modprobe` it by name after `depmod -a` (a base module):
 
 ```bash
-rmmod sdr 2>/dev/null            # unload the old one if it's live
+rmmod sdr 2>/dev/null            # unload the old one if it is loaded
 insmod /root/openwifi/sdr.ko     # openwifi stack: insmod by path, like wgd.sh
 # depmod -a && modprobe mac80211 # base stack: resolved via /lib/modules -> kernel_modules
 ```
@@ -647,7 +647,7 @@ insmod /root/openwifi/sdr.ko     # openwifi stack: insmod by path, like wgd.sh
 
 ## The device tree
 
-The device tree is the central piece of a board port. The **device tree** is a data structure that describes the hardware, including every peripheral with its register address, interrupts, and clocks. Linux reads it at boot to know what exists. openwifi's driver is a Linux **platform driver** that binds to a device-tree node with `compatible = "sdr,sdr"`. It learns the AXI addresses and interrupts of every FPGA core *from the device tree*. If the device tree doesn't match the FPGA build, the driver does not find the hardware, or binds to the wrong addresses.
+The device tree is the central piece of a board port. The **device tree** is a data structure that describes the hardware, including every peripheral with its register address, interrupts, and clocks. Linux reads it at boot to know what exists. openwifi's driver is a Linux **platform driver** that binds to a device-tree node with `compatible = "sdr,sdr"`. It learns the AXI addresses and interrupts of every FPGA core *from the device tree*. If the device tree does not match the FPGA build, the driver does not find the hardware, or binds to the wrong addresses.
 
 ### How openwifi builds a board's device tree
 
@@ -660,9 +660,9 @@ construct_device_tree.sh $BOARD_NAME $ARCH   # ARCH = 32 or 64
 
 Three ingredients go in:
 
-1. **The stock board device tree**: the ordinary ADI or Xilinx `.dts` for the board (for example `zynq-zed.dts`, `zynqmp-zcu102-rev1.1.dts`). This describes the ARM SoC, DDR, Ethernet, UART, SD, etc. (everything *except* openwifi).
-2. **`openwifi_32_ad9361.dtso` and `openwifi_64_ad9361.dtso`**: the **architecture-wide** openwifi overlay. It adds the openwifi FPGA IP blocks and the AD9361 binding, and is shared by *all* boards of that architecture.
-3. **`overlays/<board_name>.dtso`**: the **board-specific** overlay. It sets the AD9361 reference-clock frequency, the board LEDs and GPIO, and any other settings unique to the board.
+1. **The stock board device tree:** The ordinary ADI or Xilinx `.dts` for the board (for example `zynq-zed.dts`, `zynqmp-zcu102-rev1.1.dts`). This describes the ARM SoC, DDR, Ethernet, UART, SD, etc. (everything *except* openwifi).
+2. **`openwifi_32_ad9361.dtso` and `openwifi_64_ad9361.dtso`:** The **architecture-wide** openwifi overlay. It adds the openwifi FPGA IP blocks and the AD9361 binding, and is shared by *all* boards of that architecture.
+3. **`overlays/<board_name>.dtso`:** The **board-specific** overlay. It sets the AD9361 reference-clock frequency, the board LEDs and GPIO, and any other settings unique to the board.
 
 The script compiles each overlay with `dtc`, preprocesses and compiles the stock `.dts`, then fuses them with `fdtoverlay`:
 
@@ -727,11 +727,11 @@ The script compiles each overlay with `dtc`, preprocesses and compiles the stock
 <figcaption><em><code>construct_device_tree.sh</code> compiles the stock board tree (<code>cpp</code> + <code>dtc</code>) and the two openwifi overlays (<code>dtc</code>), then <code>fdtoverlay</code> fuses all three into the board's final <code>devicetree.dtb</code> (and decompiles a <code>full_devicetree.dts</code> so you can inspect the merged result).</em></figcaption>
 </figure>
 
-!!! info "Why it's built this way"
+!!! info "Why it is built this way"
     This overlay-based device-tree system came out of the NLnet project [*Extensive openwifi support for OpenWRT*](https://nlnet.nl/project/OpenWifi-OpenWRT/). That project set out to modularize openwifi's hardware description and to remove its dependency on ADI Kuiper Linux, so that openwifi can target OpenWrt.
 
 !!! note "Most shipped boards include a fixed `devicetree.dts`"
-    If a board directory already contains a prebuilt `devicetree.dts`, `construct_device_tree.sh` **only recompiles the overlays and stops**, trusting the shipped tree. The stock-`.dts`-plus-`fdtoverlay` path is what you use when bringing up a *new* board that doesn't have a prebuilt tree yet. The script keeps a `board_name → stock .dts` map internally (for example `zed_fmcs2 → zynq-zed.dts`, `adrv9364z7020 → zynq-adrv9364.dts`).
+    If a board directory already contains a prebuilt `devicetree.dts`, `construct_device_tree.sh` **only recompiles the overlays and stops**, trusting the shipped tree. The stock-`.dts`-plus-`fdtoverlay` path is what you use when bringing up a *new* board that does not have a prebuilt tree yet. The script keeps a `board_name → stock .dts` map internally (for example `zed_fmcs2 → zynq-zed.dts`, `adrv9364z7020 → zynq-adrv9364.dts`).
 
 ### What the openwifi overlay adds
 
@@ -820,18 +820,18 @@ A board overlay therefore usually supplies the **AD9361 external reference clock
 
 A practical sequence:
 
-1. **Get the address map from your FPGA build.** In Vivado, open your board's openwifi-hw project (`openwifi-hw/boards/<board_name>/`), *Open Block Design → Address Editor*. This lists the base address of every AXI peripheral (the `sdr,*` cores, the DMA engines, the AD9361 cores) and, in the block diagram, their interrupt connections. See [FPGA Development → Porting to a new board](FPGA-Development.md#porting-to-a-new-board).
+1. **Get the address map from your FPGA build:** In Vivado, open your board's openwifi-hw project (`openwifi-hw/boards/<board_name>/`), *Open Block Design → Address Editor*. This lists the base address of every AXI peripheral (the `sdr,*` cores, the DMA engines, the AD9361 cores) and, in the block diagram, their interrupt connections. See [FPGA Development → Porting to a new board](FPGA-Development.md#porting-to-a-new-board).
 
-2. **Reuse the shared openwifi overlay if your addresses are standard.** If your FPGA places the openwifi cores at the usual `0x83c0_xxxx` (Zynq-7000) or `0xa00x_xxxx` (ZynqMP) addresses with the standard interrupts, you can use `openwifi_32_ad9361.dtso` or `openwifi_64_ad9361.dtso` **unchanged**. If you moved any block, edit that block's `reg = <...>` and `interrupts = <...>` in the overlay to match Vivado.
+2. **Reuse the shared openwifi overlay if your addresses are standard:** If your FPGA places the openwifi cores at the usual `0x83c0_xxxx` (Zynq-7000) or `0xa00x_xxxx` (ZynqMP) addresses with the standard interrupts, you can use `openwifi_32_ad9361.dtso` or `openwifi_64_ad9361.dtso` **unchanged**. If you moved any block, edit that block's `reg = <...>` and `interrupts = <...>` in the overlay to match Vivado.
 
-3. **Write your board overlay** `overlays/<board_name>.dtso`. Start from the closest existing overlay (`zed_fmcs2.dtso` for a plain FMCOMMS board, or `e310v2.dtso` or `sdrpi.dtso` for boards with a VCXO, GPS, or extra GPIO). Set:
+3. **Write your board overlay `overlays/<board_name>.dtso`:** Start from the closest existing overlay (`zed_fmcs2.dtso` for a plain FMCOMMS board, or `e310v2.dtso` or `sdrpi.dtso` for boards with a VCXO, GPS, or extra GPIO). Set:
     - the **AD9361 reference clock** frequency (`clk_*_fixed` → `ad9361_ext_refclk`) to your board's crystal or VCXO,
     - the **DCXO tuning** if applicable,
     - **LEDs and GPIO**, and any **RF-switch or port control** your board needs (for example the ANTSDR RF-switch caveat noted in [Supported Boards](Supported-Boards.md#antsdr-microphase) lives here).
 
-4. **Provide the stock board `.dts`.** Add a `board_name → stock .dts` entry to the map in `construct_device_tree.sh` and place the matching stock ADI or Xilinx `.dts` (plus its `.dtsi` includes) in the defaults folder. openwifi obtains stock trees by decompiling the ADI Linux image's `.dtb` with `dtc`, then editing.
+4. **Provide the stock board `.dts`:** Add a `board_name → stock .dts` entry to the map in `construct_device_tree.sh` and place the matching stock ADI or Xilinx `.dts` (plus its `.dtsi` includes) in the defaults folder. openwifi obtains stock trees by decompiling the ADI Linux image's `.dtb` with `dtc`, then editing.
 
-5. **Generate and sanity-check the tree.** You need `dtc` and `fdtoverlay` (from the `device-tree-compiler` package, see [Building SD Images → Prerequisites](Building-SD-Images.md#prerequisites)):
+5. **Generate and sanity-check the tree:** You need `dtc` and `fdtoverlay` (from the `device-tree-compiler` package, see [Building SD Images → Prerequisites](Building-SD-Images.md#prerequisites)):
 
     ```bash
     cd kernel_boot/boards
@@ -842,7 +842,7 @@ A practical sequence:
 
     Confirm the `fpga-axi@0` block shows your `sdr,*` nodes at the right addresses and that `ad9361-phy@0` has your clock.
 
-6. **Boot and verify.** After building `BOOT.BIN` + kernel + this `devicetree.dtb` into an SD image (see [Software Development Workflow](Software-Development-Workflow.md#building-a-full-sd-image-from-scratch)), boot with a UART console attached. On a good boot you'll see the AD9361 probe and the `sdr,sdr` driver bind. If it doesn't, the device-tree addresses or interrupts almost certainly disagree with the FPGA. Check `dmesg` against the [`sdr0` troubleshooting table](#if-sdr0-does-not-appear) before rechecking the addresses in step 1. Common failures (SPI flash environment, wrong DDR size, ZCU102 SD card or SODIMM, no UART) are in [Troubleshooting](Troubleshooting.md#boot-and-networking).
+6. **Boot and verify:** After building `BOOT.BIN` + kernel + this `devicetree.dtb` into an SD image (see [Software Development Workflow](Software-Development-Workflow.md#building-a-full-sd-image-from-scratch)), boot with a UART console attached. On a good boot you will see the AD9361 probe and the `sdr,sdr` driver bind. If it does not, the device-tree addresses or interrupts almost certainly disagree with the FPGA. Check `dmesg` against the [`sdr0` troubleshooting table](#if-sdr0-does-not-appear) before rechecking the addresses in step 1. Common failures (SPI flash environment, wrong DDR size, ZCU102 SD card or SODIMM, no UART) are in [Troubleshooting](Troubleshooting.md#boot-and-networking).
 
 !!! tip "The device tree is where the FPGA meets Linux"
     A board port has two halves that must agree. The **FPGA side** is the openwifi-hw Vivado project, which fixes the addresses and interrupts (see [FPGA Development](FPGA-Development.md#porting-to-a-new-board)). The **device-tree side**, described on this page, declares those same addresses and interrupts to Linux. Once the two match, the rest of openwifi (driver, `sdrctl`, everything above) works unchanged. All of it is keyed off the `sdr,*` `compatible` strings, not the board.

@@ -28,7 +28,7 @@ Paths are relative to the `openwifi-hw` root.
 | Receiver Vivado project | `ip/openofdm_rx/openofdm_rx/openofdm_rx.xpr` |
 | Simulation working directory, where the dumps land | `ip/openofdm_rx/openofdm_rx/openofdm_rx.sim/sim_1/behav/xsim/` |
 | Default IQ vector | `ip/openofdm_rx/testing_inputs/simulated/ht_mcs7_gi1_aggr0_len14_pre100_post200_openwifi.txt` |
-| IQ file format | 20 MSPS, one `I Q` pair per line, plus a [metadata line](#the-metadata-line) |
+| IQ file format | 20 Msps, one `I Q` pair per line, plus a [metadata line](#the-metadata-line) |
 | Simulated time per launch | 1000 ns, then press **Run All** to finish |
 | Pass criterion | Each line of `fcs_out.txt` ends in `1` |
 | Transmitter testbench | `ip/openofdm_tx/src/dot11_tx_tb.v`, which writes `dot11_tx.txt` |
@@ -124,11 +124,11 @@ To reuse the same signal set in later sessions, save the wave window as a wavefo
 | `save_wave_config dot11_tb.wcfg` | Save the signals in the wave window to a `.wcfg` file |
 | `close_sim -force` | Close the simulation without saving changes to the wave window |
 
-To jump from a line in a dump file to the waveform, convert its sample index to time. Reset releases at 86 ns and one sample lasts 50 ns at 20 MSPS, so sample index *n* is at about 86 ns + *n* × 50 ns, whatever the clock speed.
+To jump from a line in a dump file to the waveform, convert its sample index to time. Reset releases at 86 ns and one sample lasts 50 ns at 20 Msps, so sample index *n* is at about 86 ns + *n* × 50 ns, whatever the clock speed.
 
 ### The IQ input file
 
-The receiver expects **20 MSPS** baseband IQ. Each sample line holds two signed integers in the 16-bit range, I then Q, separated by a space. These lines are the start of the default vector, with the run of zero samples before the packet shortened:
+The receiver expects **20 Msps** baseband IQ. Each sample line holds two signed integers in the 16-bit range, I then Q, separated by a space. These lines are the start of the default vector, with the run of zero samples before the packet shortened:
 
 ```text
 0 0 0 0 0 0 0 5220 1
@@ -186,10 +186,10 @@ The line in the macro file looks like this:
 
 #### Clock speed
 
-The testbench clock comes from a `CLK_SPEED_*` macro. `openofdm_rx.tcl` writes it from the `NUM_CLK_PER_US` argument, the fourth argument to `create_vivado_proj.sh`, and accepts only 100, 200, 240, or 400. The sample rate stays at 20 MSPS at every clock, so a faster clock leaves more clock cycles between strobes: 5 at 100 MHz and 20 at 400 MHz. When you test a change that depends on the number of cycles per sample, use the baseband clock of your target board (see [Changing the baseband clock](FPGA-Development.md#changing-the-baseband-clock)).
+The testbench clock comes from a `CLK_SPEED_*` macro. `openofdm_rx.tcl` writes it from the `NUM_CLK_PER_US` argument, the fourth argument to `create_vivado_proj.sh`, and accepts only 100, 200, 240, or 400. The sample rate stays at 20 Msps at every clock, so a faster clock leaves more clock cycles between strobes: 5 at 100 MHz and 20 at 400 MHz. When you test a change that depends on the number of cycles per sample, use the baseband clock of your target board (see [Changing the baseband clock](FPGA-Development.md#changing-the-baseband-clock)).
 
 <figure>
-<svg viewBox="0 0 900 330" role="img" aria-label="The dot11_tb simulation data flow. A test vector text file of I and Q values at 20 MSPS, with a metadata line, feeds the dot11_tb harness, which packs each line into sample_in and pulses sample_in_strobe into the dot11 receiver device under test. The receiver runs sync, equalization, demod, and Viterbi. Its results go two ways: to the waveform view, where you watch state, preamble_detected, pkt_len, fcs_ok, and byte_out, and to dumped text files such as byte_out.txt, equalizer_out.txt, and fcs_out.txt, which you compare with the known frame or a reference model." style="width:100%;height:auto;max-width:1000px;font-family:inherit;font-size:13px">
+<svg viewBox="0 0 900 330" role="img" aria-label="The dot11_tb simulation data flow. A test vector text file of I and Q values at 20 Msps, with a metadata line, feeds the dot11_tb harness, which packs each line into sample_in and pulses sample_in_strobe into the dot11 receiver device under test. The receiver runs sync, equalization, demod, and Viterbi. Its results go two ways: to the waveform view, where you watch state, preamble_detected, pkt_len, fcs_ok, and byte_out, and to dumped text files such as byte_out.txt, equalizer_out.txt, and fcs_out.txt, which you compare with the known frame or a reference model." style="width:100%;height:auto;max-width:1000px;font-family:inherit;font-size:13px">
   <defs>
     <marker id="sim-arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="currentColor" fill-opacity="0.6"/>
@@ -201,7 +201,7 @@ The testbench clock comes from a `CLK_SPEED_*` macro. `openofdm_rx.tcl` writes i
   <rect x="16" y="118" width="172" height="66" rx="10" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.3"/>
   <text x="102" y="144" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">test vector</text>
   <text x="102" y="161" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity="0.75">metadata + I  Q per line</text>
-  <text x="102" y="175" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity="0.75">20 MSPS</text>
+  <text x="102" y="175" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity="0.75">20 Msps</text>
 
   <!-- dot11_tb harness -->
   <rect x="238" y="118" width="150" height="66" rx="10" fill="#0d9488" fill-opacity="0.06" stroke="#0d9488" stroke-opacity="0.55" stroke-width="1.4"/>
@@ -330,7 +330,7 @@ The repo ships no generator for a fresh `simulated/` vector. To make your own ve
 | Elaboration fails with `Module <viterbi_v7_0> not found` | No valid Viterbi Decoder license, so the IP is locked | [Before you start](#before-you-start) |
 | The Tcl Console repeats `File descriptor (0) passed to $fgets is not valid`, and every dump file stays empty | `$fopen` could not open the IQ file | The path in `sample_file_name.txt`. Use an absolute path |
 | A vector other than the default detects the preamble, then `status_code.txt` gets a line | The file has no metadata line, so `Fc_in_MHz` is undefined | [The metadata line](#the-metadata-line) |
-| `short_preamble_detected.txt` stays empty | No packet detected, because of signal level or a sample rate other than 20 MSPS | Plot the IQ file and compare its amplitude with a shipped vector |
+| `short_preamble_detected.txt` stays empty | No packet detected, because of signal level or a sample rate other than 20 Msps | Plot the IQ file and compare its amplitude with a shipped vector |
 | The preamble is found, and `status_code.txt` has lines | The SIGNAL or HT-SIG field failed its check | `signal_out.txt`, `ht_sig_out.txt`, `equalizer_out.txt` |
 | `fcs_out.txt` ends in `0` | A payload decoding error | Work back from `byte_out.txt` through `conv_out.txt`, `demod_out.txt`, and `equalizer_out.txt` |
 | A macro change has no effect | An older definition in the macro file still applies | The whole of `verilog/openofdm_rx_pre_def.v` |
@@ -346,7 +346,7 @@ For regression-style runs you do not need to work in the waveform viewer. The op
 | [`openofdm_rx_sim_iq_file_batch.tcl`](https://github.com/open-sdr/openofdm/blob/dot11zynq/openofdm_rx_sim_iq_file_batch.tcl) | Runs the single-file script for each file in a list that you edit into the script |
 | [`openofdm_rx_side_ch_sim_ultra_scale.tcl`](https://github.com/open-sdr/openofdm/blob/dot11zynq/openofdm_rx_side_ch_sim_ultra_scale.tcl) | Simulates the receiver together with `side_ch` on UltraScale parts |
 
-`openofdm_rx_sim_iq_file.tcl` shows the pattern. It appends the chosen file to the macro file as a new `` `SAMPLE_FILE `` line. It sets the run length from the number of lines in the file, `lines / 20 + 1` microseconds with Tcl integer division, because 20 lines last one microsecond at 20 MSPS. It then calls `relaunch_sim` and `run`, and copies every dumped `.txt` file into a results directory. That directory is the input path without `.txt`, so it sits next to the input file. Because each input keeps its own set of dumps, batch runs stay comparable.
+`openofdm_rx_sim_iq_file.tcl` shows the pattern. It appends the chosen file to the macro file as a new `` `SAMPLE_FILE `` line. It sets the run length from the number of lines in the file, `lines / 20 + 1` microseconds with Tcl integer division, because 20 lines last one microsecond at 20 Msps. It then calls `relaunch_sim` and `run`, and copies every dumped `.txt` file into a results directory. That directory is the input path without `.txt`, so it sits next to the input file. Because each input keeps its own set of dumps, batch runs stay comparable.
 
 The script uses paths relative to `ip/openofdm_rx` and expects a simulation that has already launched once. In the Tcl Console of the open project:
 
@@ -409,7 +409,7 @@ cd ip/openofdm_tx
 ../create_vivado_proj.sh $XILINX_DIR openofdm_tx.tcl
 ```
 
-The project lands in `ip/openofdm_tx/openofdm_tx/`, and `dot11_tx_tb` is already the simulation top. Run behavioral simulation, then **Run All**. The testbench runs a 200 MHz clock and ties `result_iq_ready` high. It writes one `I Q` line to `dot11_tx.txt` for every valid output sample, and calls `$finish` when `phy_tx_done` rises. Because the ready signal is always high, the file holds the consecutive baseband samples of the frame, not a stream paced at 20 MSPS. For the committed 8176-byte frame, the run ends at about 479 µs with 18864 lines in `dot11_tx.txt`. The testbench also dumps every signal to `dot11_tx.vcd` in the same directory.
+The project lands in `ip/openofdm_tx/openofdm_tx/`, and `dot11_tx_tb` is already the simulation top. Run behavioral simulation, then **Run All**. The testbench runs a 200 MHz clock and ties `result_iq_ready` high. It writes one `I Q` line to `dot11_tx.txt` for every valid output sample, and calls `$finish` when `phy_tx_done` rises. Because the ready signal is always high, the file holds the consecutive baseband samples of the frame, not a stream paced at 20 Msps. For the committed 8176-byte frame, the run ends at about 479 µs with 18864 lines in `dot11_tx.txt`. The testbench also dumps every signal to `dot11_tx.vcd` in the same directory.
 
 The lines of `dot11_tx.txt` are already in the receiver's two-column format. To replay the frame through `dot11_tb`, add a metadata line and some idle samples around the packet. The shipped receiver vectors use 100 zero samples before the packet and 200 after:
 

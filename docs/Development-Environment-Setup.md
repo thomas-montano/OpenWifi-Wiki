@@ -26,7 +26,7 @@ For the exact toolchain, kernel, and image versions these builds expect, see [Ve
 ## Host OS and packages
 
 - Ubuntu 18.04/20.04/22.04 LTS are the tested versions. Ubuntu 24.04 is untested but works with the `libtinfo5` workaround below.
-- **`libtinfo5`** for Vivado. On Ubuntu 24.04 the default `libtinfo6` won't do, so install `libtinfo5` manually:
+- **`libtinfo5`** for Vivado. On Ubuntu 24.04 the default `libtinfo6` does not work, so install `libtinfo5` manually:
 
     ```bash
     wget http://archive.ubuntu.com/ubuntu/pool/main/n/ncurses/libtinfo5_6.1-1ubuntu1.18.04.1_amd64.deb
@@ -49,5 +49,5 @@ Most host-side build steps expect these (use absolute paths):
 export XILINX_DIR=/opt/Xilinx                 # dir containing Vitis/, Vivado/, etc.  (all builds)
 export BOARD_NAME=zed_fmcs2                    # your board                            (all builds)
 export OPENWIFI_HW_IMG_DIR=/path/to/openwifi-hw-img  # FPGA image + full SD-image builds
-export ARCH_BIT=32                             # 32 for Zynq-7000, 64 for Zynq UltraScale+ (e.g. ZCU102)  (software builds)
+export ARCH_BIT=32                             # 32 for Zynq-7000, 64 for Zynq UltraScale+ (for example ZCU102)  (software builds)
 ```

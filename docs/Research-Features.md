@@ -42,7 +42,7 @@ cd openwifi/user_space/side_ch_ctl_src
 python3 side_info_display.py     # needs python3-numpy, python3-matplotlib, python3-tk
 ```
 
-You'll get live plots of frequency offset, channel response, and the equalizer constellation, with the timestamp printed. Everything is also logged to `side_info.txt` for offline work with the MATLAB script `test_side_info_file_display.m`.
+You will get live plots of frequency offset, channel response, and the equalizer constellation, with the timestamp printed. Everything is also logged to `side_info.txt` for offline work with the MATLAB script `test_side_info_file_display.m`.
 
 ![Live CSI display: frequency offset, channel response, equalizer constellation](assets/img/csi-screen-shot.jpg)
 
@@ -52,7 +52,7 @@ Each element is 64-bit:
 
 - a 64-bit TSF **timestamp**, identical to the value shown by tcpdump and Wireshark, so you can map CSI to packets
 - **freq_offset** (first 16 bits used)
-- **csi** and **equalizer** (first two 16-bit words used for I/Q of the channel response and equalizer output, the rest reserved for future multi-antenna use)
+- **csi** and **equalizer** (first two 16-bit words used for IQ of the channel response and equalizer output, the rest reserved for future multi-antenna use)
 
 The Python and MATLAB scripts are the precise reference for parsing.
 
@@ -127,7 +127,7 @@ The fuzzer's principle, with the artificial CSI applied at the transmitter so it
 
 ![CSI fuzzer principle](assets/img/csi-fuzzer-principle.png)
 
-Full duplex lets you watch the artificial CSI you're creating via the same self-monitoring setup. First set up CSI self-monitoring as in [CSI radar](#csi-radar-full-duplex-self-sensing), then in another ssh session:
+Full duplex lets you watch the artificial CSI you are creating via the same self-monitoring setup. First set up CSI self-monitoring as in [CSI radar](#csi-radar-full-duplex-self-sensing), then in another ssh session:
 
 ```bash
 cd openwifi
@@ -155,7 +155,7 @@ Capture raw baseband **IQ samples**, plus AD9361 **AGC gain and lock status**, *
 # on the board:
 ./wgd.sh
 ./monitor_ch.sh sdr0 11
-insmod side_ch.ko iq_len_init=8187      # small FPGA (Zynq-7020): use <4096, e.g. 4095
+insmod side_ch.ko iq_len_init=8187      # small FPGA (Zynq-7020): use <4096, for example 4095
 ./side_ch_ctl wh3h01                    # switch the core to IQ mode
 ./side_ch_ctl wh11d4094                 # only needed on small-FPGA (Zynq-7020) boards
 ./side_ch_ctl g
@@ -167,10 +167,10 @@ Rising "side info count" means triggers are firing. Then on the PC:
 
 ```bash
 cd openwifi/user_space/side_ch_ctl_src
-python3 iq_capture.py                    # small FPGA: pass the iq_len, e.g. 4095
+python3 iq_capture.py                    # small FPGA: pass the iq_len, for example 4095
 ```
 
-You'll see live IQ, AGC gain + lock status, and uncalibrated RSSI, with the timestamp printed. Data logs to `iq.txt` for `test_iq_file_display.m` (set `iq_len` to match in the MATLAB script).
+You will see live IQ, AGC gain + lock status, and uncalibrated RSSI, with the timestamp printed. Data logs to `iq.txt` for `test_iq_file_display.m` (set `iq_len` to match in the MATLAB script).
 
 ![Live IQ capture: IQ samples, AGC gain and lock, RSSI](assets/img/iq-screen-shot.jpg)
 
@@ -178,7 +178,7 @@ You'll see live IQ, AGC gain + lock status, and uncalibrated RSSI, with the time
 
 A 64-bit TSF **timestamp** records when the trigger fired. Each 64-bit sample contains:
 
-- two 16-bit words of **I/Q** from the active antenna
+- two 16-bit words of **IQ** from the active antenna
 - one 16-bit word of **AD9361 AGC gain** (bit7 = lock status, bits6-0 = gain)
 - one 16-bit word of **uncalibrated RSSI** (half-dB)
 
@@ -190,8 +190,8 @@ The capture is windowed around a trigger event: `iq_len` total samples, of which
 
 ### iq_len and pre_trigger_len
 
-- **`iq_len`** = samples captured per trigger. Set once at insert time: `insmod side_ch.ko iq_len_init=3000` (valid 1 to 8187, small FPGA 1 to 4095). You must specify `iq_len_init` to enable IQ mode, because inserting `side_ch.ko` with no parameter runs CSI mode instead. Keep the value aligned across `side_ch.ko`, `iq_capture.py`, and the MATLAB script.
-- **`pre_trigger_len`** = how many samples *before* the trigger are included: `./side_ch_ctl wh11dY` (valid 0 to 8190, small FPGA 0 to 4094).
+- **`iq_len`:** Samples captured per trigger. Set once at insert time: `insmod side_ch.ko iq_len_init=3000` (valid 1 to 8187, small FPGA 1 to 4095). You must specify `iq_len_init` to enable IQ mode, because inserting `side_ch.ko` with no parameter runs CSI mode instead. Keep the value aligned across `side_ch.ko`, `iq_capture.py`, and the MATLAB script.
+- **`pre_trigger_len`:** How many samples *before* the trigger are included, set with `./side_ch_ctl wh11dY` (valid 0 to 8190, small FPGA 0 to 4094).
 
 ### Trigger conditions (register 8)
 

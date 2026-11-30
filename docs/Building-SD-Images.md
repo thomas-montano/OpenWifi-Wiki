@@ -6,9 +6,9 @@ description: 'Build an openwifi SD image from scratch with ADI Kuiper, OpenWrt, 
 
 openwifi boots from an SD card running one of three base operating systems, and you can build any of them from scratch:
 
-- **ADI Kuiper**: an image similar to Debian or Ubuntu (the classic openwifi environment, and what the `fosdem.sh` demo and most app notes assume).
-- **OpenWrt**: a router-style image with the LuCI web UI, with openwifi packaged as a kernel module.
-- **Buildroot**: a small, fast-booting, reproducible image aimed at deployment, for the MicroPhase ANTSDR boards (`antsdr_e200`, `antsdr`, `e310v2`) and the PlutoSky R2 (`plutosky_r2`). The PlutoSky R2 boots from QSPI flash instead of an SD card. See [Buildroot](#buildroot) below.
+- **ADI Kuiper:** An image similar to Debian or Ubuntu (the classic openwifi environment, and what the `fosdem.sh` demo and most app notes assume).
+- **OpenWrt:** A router-style image with the LuCI web UI, with openwifi packaged as a kernel module.
+- **Buildroot:** A small, fast-booting, reproducible image aimed at deployment, for the MicroPhase ANTSDR boards (`antsdr_e200`, `antsdr`, `e310v2`) and the PlutoSky R2 (`plutosky_r2`). The PlutoSky R2 boots from QSPI flash instead of an SD card. See [Buildroot](#buildroot) below.
 
 !!! tip "You may not need to build anything"
     Prebuilt images exist for Kuiper and OpenWrt. If you only need a working board, flash a prebuilt image as in [Getting Started](Getting-Started.md) (Kuiper) or the [OpenWrt quick start](#openwrt-quick-start-prebuilt-image) below. Build from scratch when you need a custom kernel, a new board, or an image you control end to end.
@@ -100,7 +100,7 @@ It builds and copies onto the card:
 
 - the **kernel image**: `adi-linux-64/arch/arm64/boot/Image` (64-bit) or `adi-linux/arch/arm/boot/uImage` (32-bit)
 - the **device tree**: `kernel_boot/boards/zcu102_fmcs2/system.dtb` (64-bit) or `kernel_boot/boards/$BOARD_NAME/devicetree.dtb` (32-bit)
-- **`BOOT.BIN`**: from `kernel_boot/boards/$BOARD_NAME/output_boot_bin/BOOT.BIN`
+- the **boot image**: `kernel_boot/boards/$BOARD_NAME/output_boot_bin/BOOT.BIN`
 - the openwifi **driver**, and the **`user_space` + `webserver`** files.
 
 (See [Boot, Kernel & Device Tree](Boot-Kernel-Device-Tree.md) for how those three artifacts are built.)
@@ -194,8 +194,8 @@ Connect a phone or laptop to the **"openwifi"** SSID. You should get a `192.168.
 See [Getting Started → Start the access point](Getting-Started.md#4-start-the-access-point) for more on the bring-up, and [Research Features](Research-Features.md#csi-channel-state-information) to start capturing CSI.
 
 !!! note "Faster paths"
-    - **Prebuilt img:** flash the openwifi prebuilt `.img` (`dd bs=512 count=31116288 …`) and skip to step 4.
-    - **Move a working card to a new board:** re-do the "configure the board files" step for the new `board_name` on an existing card.
+    - **Prebuilt img:** Flash the openwifi prebuilt `.img` (`dd bs=512 count=31116288 …`) and skip to step 4.
+    - **Move a working card to a new board:** Re-do the "configure the board files" step for the new `board_name` on an existing card.
 
 ---
 
@@ -300,10 +300,10 @@ This is the OpenWrt equivalent of the `fosdem.sh` demo.
 
 ### OpenWrt tips
 
-- **Userspace tools are pre-installed.** The openwifi package puts all `user_space` files under `/root/openwifi` (so the app-note scripts work), and installs the compiled tools (`sdrctl`, `inject_80211`, `analyze_80211`, `side_ch_ctl`) into `/usr/bin`, so they're in `$PATH`.
-- **Kernel modules are packed in.** No manual copying is needed, and `insmod side_ch` works directly.
+- **Userspace tools are pre-installed:** The openwifi package puts all `user_space` files under `/root/openwifi` (so the app-note scripts work), and installs the compiled tools (`sdrctl`, `inject_80211`, `analyze_80211`, `side_ch_ctl`) into `/usr/bin`, so they are in `$PATH`.
+- **Kernel modules are packed in:** No manual copying is needed, and `insmod side_ch` works directly.
 - **SSH uses mDNS:** `ssh root@openwrt.lan`, no password by default.
-- The app-note [IQ and CSI workflows](Research-Features.md) work on OpenWrt with minor differences (for example `insmod side_ch iq_len_init=4095`, then `side_ch_ctl` and the host-side Python display scripts as usual).
+- **IQ and CSI app notes work:** The app-note [IQ and CSI workflows](Research-Features.md) work on OpenWrt with minor differences (for example `insmod side_ch iq_len_init=4095`, then `side_ch_ctl` and the host-side Python display scripts as usual).
 
 ### Debugging the openwifi package
 

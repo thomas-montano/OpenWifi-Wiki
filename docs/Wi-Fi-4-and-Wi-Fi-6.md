@@ -10,7 +10,7 @@ The [Architecture page](Architecture.md#what-openwifi-implements-of-80211agn) co
 
 ## A short 802.11 primer
 
-This section is for people who know RF and digital modulation but haven't worked with Wi-Fi as a standard. It's the minimum background the rest of the page assumes. Individual terms are in the [Glossary](Glossary.md).
+This section is for people who know RF and digital modulation but have not worked with Wi-Fi as a standard. It is the minimum background the rest of the page assumes. Individual terms are in the [Glossary](Glossary.md).
 
 **The standard and its names.** Wi-Fi is IEEE 802.11 plus a series of amendments named with letters (a, b, g, n, ac, ax). Each amendment layers new capabilities on the existing ones, and devices stay backward compatible with older peers on the same channel. The Wi-Fi Alliance introduced the generation numbers Wi-Fi 4, 5, and 6 as marketing labels in 2018. 802.11n is Wi-Fi 4, 802.11ac is Wi-Fi 5, and 802.11ax is Wi-Fi 6. Nothing was ever officially called Wi-Fi 1 through 3. Channels live in the 2.4 GHz and 5 GHz bands (Wi-Fi 6E later added 6 GHz).
 
@@ -81,7 +81,7 @@ This section is for people who know RF and digital modulation but haven't worked
 !!! note "Narrower channels (2 MHz and 10 MHz)"
     The openwifi README lists 2 MHz for 802.11ah-style sub-GHz work and 10 MHz for 802.11p vehicular work. These are adaptation targets for the 20 MHz design, not complete implementations of either standard. See [Adapting the design for 10 MHz or 2 MHz channels](FPGA-Development.md#adapting-the-design-for-10-mhz-or-2-mhz-channels) for the FPGA, RF, driver, and timing changes. [Frequency tuning](sdrctl-and-Runtime-Control.md#frequency-locking-and-arbitrary-tuning) changes the center frequency only.
 
-### Why there's no Wi-Fi 5
+### Why there is no Wi-Fi 5
 
 Wi-Fi 5 gets its speed from 80 and 160 MHz channels, up to eight spatial streams, and MU-MIMO, all in the 5 GHz band only. A 20 MHz single-stream design can use none of that. The only 11ac feature that would apply is 256-QAM, which gives roughly 87 Mbps at 20 MHz single-stream versus 72 Mbps for 11n.[^std]
 
@@ -230,7 +230,7 @@ Aggregation gives the largest practical throughput gain. At tens of Mbps the fix
 <figcaption>A-MPDU keeps a header and CRC per subframe, so one corrupted subframe costs one retransmission, not the whole aggregate. Figure from the openwifi 802.11n app note.</figcaption>
 </figure>
 
-It's off by default. Enable it when loading the driver:
+It is off by default. Enable it when loading the driver:
 
 ```bash
 cd openwifi
@@ -264,8 +264,8 @@ The written documentation only describes bit 0. Bit 1 comes straight from the dr
 
 You can also use short GI without any capability negotiation:
 
-- **Pin the TX rate with short GI:** add 16 to the HT rate override value (next section).
-- **Inject short-GI frames** in monitor mode with `inject_80211 -i 1` (see [packet injection](Operating-Modes.md#packet-injection-and-fuzzing)).
+- **Pin the TX rate with short GI:** Add 16 to the HT rate override value (next section).
+- **Inject short-GI frames:** Use `inject_80211 -i 1` in monitor mode (see [packet injection](Operating-Modes.md#packet-injection-and-fuzzing)).
 
 On receive, openwifi decodes whatever GI the frame uses and reports it in the driver's RX log line (the `sgi` field, below).
 
@@ -300,11 +300,11 @@ A capture with `tcpdump` on a monitor interface shows the same information in th
 
 ### Limitations to plan around
 
-- **One spatial stream, 20 MHz, always.** The 72.2 Mbps ceiling is a hard PHY limit of the open-source design. The two antennas on a board are separate TX and RX paths for isolation, not MIMO.
-- **Throughput in practice is about 50 Mbps**, well below the 72.2 Mbps PHY rate. Preambles, ACKs, and contention take their share even with aggregation.[^readme] [Link Testing with iperf](Link-Testing-with-iperf.md) shows how to measure it.
-- **Short GI is off by default** at the capability level, so a default link peaks at 65 Mbps PHY rate.
-- **A-MSDU is absent and A-MPDU is experimental**, so a commercial peer that relies on aggressive aggregation defaults reaches a higher rate than an openwifi link.
-- **No 802.11b compatibility.** In the 2.4 GHz band, legacy clients and management-frame fallbacks cause problems. See [About 802.11b](Operating-Modes.md#about-80211b).
+- **One spatial stream, 20 MHz, always:** The 72.2 Mbps ceiling is a hard PHY limit of the open-source design. The two antennas on a board are separate TX and RX paths for isolation, not MIMO.
+- **About 50 Mbps in practice:** Throughput stays well below the 72.2 Mbps PHY rate. Preambles, ACKs, and contention take their share even with aggregation.[^readme] [Link Testing with iperf](Link-Testing-with-iperf.md) shows how to measure it.
+- **Short GI off by default:** Short GI is off at the capability level, so a default link peaks at 65 Mbps PHY rate.
+- **No A-MSDU, experimental A-MPDU:** A commercial peer that relies on aggressive aggregation defaults reaches a higher rate than an openwifi link.
+- **No 802.11b compatibility:** In the 2.4 GHz band, legacy clients and management-frame fallbacks cause problems. See [About 802.11b](Operating-Modes.md#about-80211b).
 
 ## Wi-Fi 6 (802.11ax)
 
@@ -316,7 +316,7 @@ The open driver's register map already reserves slots for VHT (11ac) and HE (11a
 
 ### What Wi-Fi 6 would add on this hardware
 
-The feature-set names describe the intent. 802.11n's feature set is called HT, *high throughput*, and it made a single link faster. The 802.11ax feature set, HE (*high efficiency*), aims instead at busy channels with many stations, small packets, and latency-sensitive traffic. Unlike Wi-Fi 5, its features don't depend on wide channels or many antennas, so they remain meaningful on this hardware. At 20 MHz with a single stream, the two generations compare like this:[^std]
+The feature-set names describe the intent. 802.11n's feature set is called HT, *high throughput*, and it made a single link faster. The 802.11ax feature set, HE (*high efficiency*), aims instead at busy channels with many stations, small packets, and latency-sensitive traffic. Unlike Wi-Fi 5, its features do not depend on wide channels or many antennas, so they remain meaningful on this hardware. At 20 MHz with a single stream, the two generations compare like this:[^std]
 
 | | Wi-Fi 4 (802.11n) | Wi-Fi 6 (802.11ax) |
 |---|---|---|
@@ -333,10 +333,10 @@ The feature-set names describe the intent. 802.11n's feature set is called HT, *
 
 What the rows mean in practice:
 
-- **The denser numerology is the enabler.** Subcarriers sit 4x closer and symbols run 4x longer within the same 20 MHz. This allows the channel to be divided into RUs, since a 26-tone RU still has enough subcarriers to be useful. The longer guard intervals also tolerate outdoor delay spreads that would break an 800 ns GI.
-- **1024-QAM and LDPC roughly double the single-stream ceiling**, but only at SNRs a clean short link can deliver. The efficiency features matter in more situations than the speed ones.
-- **OFDMA changes the access model** as well as the rate (see [the primer](#a-short-80211-primer) for how RUs and trigger frames work). Scheduled uplink access allows latency control that pure CSMA/CA cannot give. It is also the feature that openwifi's Wi-Fi 6 research focuses on.
-- **TWT and BSS coloring** target dense deployments: battery devices that wake on a schedule instead of contending, and neighboring networks that overlap without freezing each other.
+- **Denser numerology:** It is the enabler. Subcarriers sit 4x closer and symbols run 4x longer within the same 20 MHz. This allows the channel to be divided into RUs, since a 26-tone RU still has enough subcarriers to be useful. The longer guard intervals also tolerate outdoor delay spreads that would break an 800 ns GI.
+- **1024-QAM and LDPC:** They roughly double the single-stream ceiling, but only at SNRs a clean short link can deliver. The efficiency features matter in more situations than the speed ones.
+- **OFDMA:** It changes the access model as well as the rate (see [the primer](#a-short-80211-primer) for how RUs and trigger frames work). Scheduled uplink access allows latency control that pure CSMA/CA cannot give. It is also the feature that openwifi's Wi-Fi 6 research focuses on.
+- **TWT and BSS coloring:** They target dense deployments: battery devices that wake on a schedule instead of contending, and neighboring networks that overlap without freezing each other.
 
 <figure>
 <svg viewBox="0 0 920 312" role="img" aria-label="The resource unit splits of a 20 MHz channel: one 242-tone RU for a single station, two 106-tone RUs with a 26-tone RU in the middle, four 52-tone RUs with a 26-tone center, or nine 26-tone RUs of roughly 2 MHz each." style="width:100%;height:auto;max-width:1080px;font-family:inherit;font-size:13px">

@@ -151,7 +151,7 @@ LBT
 :   Listen Before Talk: the regulatory term for carrier sensing before transmitting. In openwifi the CCA (LBT) threshold is a `sdrctl`-tunable register.
 
 LO
-:   Local Oscillator: the mixing frequency in the RF chain. openwifi switches the TX LO on just before a packet and off after, so it doesn't interfere with reception.
+:   Local Oscillator: the mixing frequency in the RF chain. openwifi switches the TX LO on just before a packet and off after, so it does not interfere with reception.
 
 LuCI
 :   The web configuration UI of OpenWrt. openwifi's OpenWrt images expose the radio through LuCI's Network → Wireless page. See [Building SD Images](Building-SD-Images.md#openwrt).
@@ -259,7 +259,7 @@ TSN
 :   Time-Sensitive Networking: deterministic, scheduled networking. openwifi's MAC-address-based [time slicing](sdrctl-and-Runtime-Control.md#time-slicing-network-slicing) supports TSN-style experiments.
 
 UART
-:   Universal Asynchronous Receiver/Transmitter: the serial console. A USB-UART cable is the essential tool for watching boot messages when networking won't come up. See [Troubleshooting](Troubleshooting.md#boot-and-networking).
+:   Universal Asynchronous Receiver/Transmitter: the serial console. A USB-UART cable is the essential tool for watching boot messages when networking does not come up. See [Troubleshooting](Troubleshooting.md#boot-and-networking).
 
 U-Boot
 :   The bootloader that loads the Linux kernel on the board. Part of `BOOT.BIN` alongside the FSBL and FPGA bitstream.
@@ -271,7 +271,7 @@ VCXO
 :   Voltage-Controlled Crystal Oscillator: a tunable reference clock. Some boards (E310 v2, SDRPi) add one, with an external reference, for a more stable clock (useful for time synchronization and TSN).
 
 VDMA
-:   Video DMA: a Xilinx AXI DMA variant for video streams. openwifi doesn't use it, but one kernel patch comments out a VDMA call in the AXI-HDMI driver that otherwise breaks the build once Xilinx AXI DMA is enabled. See [Boot, Kernel & Device Tree](Boot-Kernel-Device-Tree.md#the-kernel-patches).
+:   Video DMA: a Xilinx AXI DMA variant for video streams. openwifi does not use it, but one kernel patch comments out a VDMA call in the AXI-HDMI driver that otherwise breaks the build once Xilinx AXI DMA is enabled. See [Boot, Kernel & Device Tree](Boot-Kernel-Device-Tree.md#the-kernel-patches).
 
 Viterbi decoder
 :   The algorithm that decodes convolutional FEC on receive. openwifi uses a Xilinx IP core to implement it. The core's **evaluation license** halts a running board's receiver after about 2 hours. See [Troubleshooting](Troubleshooting.md#reception-dies-after-2-hours).

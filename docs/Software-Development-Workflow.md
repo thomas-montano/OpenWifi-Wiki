@@ -18,7 +18,7 @@ Set up the shared host toolchain first. [Environment Setup](Development-Environm
 export XILINX_DIR=/opt/Xilinx                 # dir containing Vitis/, Vivado/, etc.
 export OPENWIFI_HW_IMG_DIR=/path/to/openwifi-hw-img
 export BOARD_NAME=zed_fmcs2                    # your board
-export ARCH_BIT=32                             # 32 for Zynq-7000, 64 for Zynq UltraScale+ (e.g. ZCU102)
+export ARCH_BIT=32                             # 32 for Zynq-7000, 64 for Zynq UltraScale+ (for example ZCU102)
 ```
 
 For the exact toolchain, kernel, and image versions these builds expect, see [Versions this wiki targets](Repositories.md#versions-this-wiki-targets).
@@ -165,11 +165,11 @@ A successful build finishes without errors, and the new binary lands at `~/openw
 
 For larger updates (kernel, modules, device tree, rootfs) there are paired host/board scripts:
 
-- **Kernel + modules + device tree:** on the host, `prepare_kernel.sh`, `boot_bin_gen.sh`, and `transfer_kernel_image_module_to_board.sh`. On the board, `populate_kernel_image_module_reboot.sh` (run it again after the first reboot if the kernel *version* changed, so symlinks point at the new version). The whole flow, with the verification steps that get you back to a working `sdr0`, is written out in [Updating a board to a newly built kernel](Boot-Kernel-Device-Tree.md#updating-a-board-to-a-newly-built-kernel).
-- **Driver modules:** on the host, `make_all.sh` and `transfer_driver_userspace_to_board.sh`. On the board, `populate_driver_userspace.sh`. Despite the script names, only the driver `.ko` files are transferred, not the `user_space/` scripts. To update those, see [Upgrading a board to a new openwifi version](Boot-Kernel-Device-Tree.md#upgrading-a-board-to-a-new-openwifi-version).
-- **Over FTP (optional):** set up an anonymous FTP server on the PC, rooted at your `openwifi` directory. On the board, `./sdcard_boot_update.sh $BOARD_NAME` pulls `uImage`, `BOOT.BIN`, and `devicetree.dtb` into the boot partition, after which you power-cycle. `./wgd.sh remote` then pulls the driver files and brings up `sdr0`. Anonymous FTP has no authentication, so use it on trusted lab networks only.
-- **rootfs as a disk:** on the PC, *File manager → Connect to Server → `sftp://root@192.168.10.122/root`* (password `openwifi`).
-- It is also worth refreshing the ADI rootfs tools. On the board, clone [`linux_image_ADI-scripts`](https://github.com/analogdevicesinc/linux_image_ADI-scripts), run `apt update`, and then run `adi_update_tools.sh` (see the [ADI Kuiper update guide](https://wiki.analog.com/resources/tools-software/linux-software/kuiper-linux/update)).
+- **Kernel + modules + device tree:** On the host, `prepare_kernel.sh`, `boot_bin_gen.sh`, and `transfer_kernel_image_module_to_board.sh`. On the board, `populate_kernel_image_module_reboot.sh` (run it again after the first reboot if the kernel *version* changed, so symlinks point at the new version). The whole flow, with the verification steps that get you back to a working `sdr0`, is written out in [Updating a board to a newly built kernel](Boot-Kernel-Device-Tree.md#updating-a-board-to-a-newly-built-kernel).
+- **Driver modules:** On the host, `make_all.sh` and `transfer_driver_userspace_to_board.sh`. On the board, `populate_driver_userspace.sh`. Despite the script names, only the driver `.ko` files are transferred, not the `user_space/` scripts. To update those, see [Upgrading a board to a new openwifi version](Boot-Kernel-Device-Tree.md#upgrading-a-board-to-a-new-openwifi-version).
+- **Over FTP (optional):** Set up an anonymous FTP server on the PC, rooted at your `openwifi` directory. On the board, `./sdcard_boot_update.sh $BOARD_NAME` pulls `uImage`, `BOOT.BIN`, and `devicetree.dtb` into the boot partition, after which you power-cycle. `./wgd.sh remote` then pulls the driver files and brings up `sdr0`. Anonymous FTP has no authentication, so use it on trusted lab networks only.
+- **rootfs as a disk:** On the PC, *File manager → Connect to Server → `sftp://root@192.168.10.122/root`* (password `openwifi`).
+- **ADI rootfs tools:** These are worth refreshing too. On the board, clone [`linux_image_ADI-scripts`](https://github.com/analogdevicesinc/linux_image_ADI-scripts), run `apt update`, and then run `adi_update_tools.sh` (see the [ADI Kuiper update guide](https://wiki.analog.com/resources/tools-software/linux-software/kuiper-linux/update)).
 
 ## Building a full SD image from scratch
 

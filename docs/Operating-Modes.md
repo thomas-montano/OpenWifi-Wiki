@@ -4,7 +4,7 @@ description: 'Run openwifi as an access point, client, ad-hoc node, or monitor i
 
 # Operating Modes
 
-openwifi presents a normal Linux Wi-Fi interface (`sdr0`), so you drive it with the same tools you'd use for any card: `hostapd`, `wpa_supplicant`, `iw`, `iwconfig`. This page walks through each mode. Throughout, **"on board"** means commands run over ssh on the SDR board, and **"on PC"** means commands run on your computer.
+openwifi presents a normal Linux Wi-Fi interface (`sdr0`), so you drive it with the same tools you would use for any card: `hostapd`, `wpa_supplicant`, `iw`, `iwconfig`. This page walks through each mode. Throughout, **"on board"** means commands run over ssh on the SDR board, and **"on PC"** means commands run on your computer.
 
 The [hostapd and wpa_supplicant](hostapd-and-wpa_supplicant.md) page explains the two daemons used below: what they do, how they reach openwifi, which config files to edit, and how to read their output when a link fails.
 
@@ -25,7 +25,7 @@ cd openwifi
 cat /proc/interrupts        # run a few times: "sdr,tx_itrpt1" count should keep growing
 ```
 
-The script runs stock `hostapd`. Edit `hostapd-openwifi.conf` to change SSID, channel, band, or security, then re-run. If `hostapd` fails to start, see [Debugging a link that won't come up](hostapd-and-wpa_supplicant.md#debugging-a-link-that-wont-come-up).
+The script runs stock `hostapd`. Edit `hostapd-openwifi.conf` to change SSID, channel, band, or security, then re-run. If `hostapd` fails to start, see [Debugging a link that does not come up](hostapd-and-wpa_supplicant.md#debugging-a-link-that-does-not-come-up).
 
 ## Client (station)
 
@@ -56,7 +56,7 @@ ifconfig sdr0                       # you should now have a 192.168.13.x address
 ping 192.168.13.1
 ```
 
-If association never completes, adjust antenna orientation and distance and retry on the client side. When connecting to a commercial AP you'll also want `route del default gw 192.168.10.1` first (`192.168.10.1` is the board's factory default Ethernet gateway) so the board doesn't keep the Ethernet default route.
+If association never completes, adjust antenna orientation and distance and retry on the client side. When connecting to a commercial AP you will also want `route del default gw 192.168.10.1` first (`192.168.10.1` is the board's factory default Ethernet gateway) so the board does not keep the Ethernet default route.
 
 ## Ad-hoc (IBSS)
 
@@ -85,7 +85,7 @@ If you see `Cell: Not-Associated`, wait and re-run `iwconfig sdr0` until the Cel
 iwconfig sdr0
 ```
 
-The second node should discover and **join the same Cell ID** automatically. Once both show the same cell, they can ping each other. (`sdr-ad-hoc-join.sh` is the companion helper.) If the cells don't match, adjust antennas/distance and retry.
+The second node should discover and **join the same Cell ID** automatically. Once both show the same cell, they can ping each other. (`sdr-ad-hoc-join.sh` is the companion helper.) If the cells do not match, adjust antennas/distance and retry.
 
 ## Monitor mode
 
@@ -172,8 +172,8 @@ Since April 2025, `inject_80211` writes the full `-a` and `-b` values into the h
 
 openwifi is **OFDM-only** and therefore not backward-compatible with 802.11b. This matters at connection setup, since 2.4 GHz devices often fall back to 11b rates for beacons and management frames. The fix is to suppress 11b rates on both ends:
 
-- **On the openwifi AP:** the provided `hostapd-openwifi.conf` already suppresses 11b rates (`supported_rates` / `basic_rates`).
-- **On a commercial client:** unmodified `wpa_supplicant` can't suppress 11b rates in 2.4 GHz. Build the patched version openwifi provides, on the client machine:
+- **On the openwifi AP:** The provided `hostapd-openwifi.conf` already suppresses 11b rates (`supported_rates` / `basic_rates`).
+- **On a commercial client:** Unmodified `wpa_supplicant` cannot suppress 11b rates in 2.4 GHz. Build the patched version openwifi provides, on the client machine:
 
     ```bash
     sudo apt-get install libssl-dev    # Ubuntu 20.04 and later. On 18.04 the package is libssl1.0-dev

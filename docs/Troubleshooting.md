@@ -4,11 +4,11 @@ description: 'Fixes for openwifi errors: AD9361 Unsupported PRODUCT_ID 0xFF or 0
 
 # Troubleshooting and Known Issues
 
-Grouped by symptom. When networking won't come up at all, use a **USB-UART serial console**. It shows you the boot messages that ssh can't. Connect a USB-UART adapter to the board's UART header and open the port at 115200 baud in a terminal program (for example PuTTY, screen, or minicom). The authoritative, continuously updated list is the [known-issue note](https://github.com/open-sdr/openwifi/blob/master/doc/known_issue/notter.md). This page reorganizes it and adds the debugging tools.
+Grouped by symptom. When networking does not come up at all, use a **USB-UART serial console**. It shows you the boot messages that ssh cannot. Connect a USB-UART adapter to the board's UART header and open the port at 115200 baud in a terminal program (for example PuTTY, screen, or minicom). The authoritative, continuously updated list is the [known-issue note](https://github.com/open-sdr/openwifi/blob/master/doc/known_issue/notter.md). This page reorganizes it and adds the debugging tools.
 
 ## Boot and networking
 
-### Can't `ssh` to the board on first boot
+### Cannot `ssh` to the board on first boot
 
 Delete `/etc/network/interfaces.new`, a leftover from image creation that can break the network configuration, from the SD card's `rootfs` partition (on your PC). If it still fails, use the UART console (`/dev/ttyUSBx`, `/dev/ttyCH341USBx`, …) to watch the boot.
 
@@ -37,7 +37,7 @@ sdhci-caps = <0 0>;
 max-frequency = <19000000>;
 ```
 
-### Board won't boot at all (SPI flash suspected)
+### Board does not boot at all (SPI flash suspected)
 
 The on-board SPI flash holds some config (kernel file, AD9361 crystal frequency `ad9361_ext_refclk=0x2625a8b`). Interrupt boot in the UART console (press Enter before Linux loads) and reset the environment:
 
@@ -103,7 +103,7 @@ Some FMCOMMS2/3/4 boards ship with a wrong or empty FRU EEPROM, which crashes so
 2. Build `fru_tools`.
 3. Locate the EEPROM with `find /sys -name eeprom`.
 4. Confirm the mismatch with `fru-dump -i <eeprom> -b`.
-5. Write the correct master file, e.g.:
+5. Write the correct master file, for example:
 
     ```bash
     fru-dump -i ./masterfiles/AD-FMCOMMS4-EBZ-FRU.bin -o /sys/.../0-0050/eeprom
@@ -127,7 +127,7 @@ The known-issue note lists two separate hardware causes. Some ZCU102 boards kern
 
 ### "No space left on device"
 
-journald can't write because logs filled the disk. Clean up and cap journald:
+journald cannot write because logs filled the disk. Clean up and cap journald:
 
 !!! warning "These commands are destructive"
     They delete every log on the board and permanently remove the rsyslog package. Fine on a throwaway demo image, not fine if you still need those logs.
@@ -151,7 +151,7 @@ ForwardToWall=no
 
 ### Instability after a long uptime
 
-`lightdm` has a memory leak. If you don't need the desktop, disable it: `sudo systemctl disable --now lightdm`.
+`lightdm` has a memory leak. If you do not need the desktop, disable it: `sudo systemctl disable --now lightdm`.
 
 ## Tool crashes
 
@@ -253,7 +253,7 @@ openwifi_rx: 270B ht0aggr0/0 sgi0 240M FC0080 DI0000 ADDR.../00c88b113f5f/00c88b
 
 ### Native Linux tools
 
-`tcpdump`, `tshark`, and Wireshark all work over `sdr0` exactly as with a commercial card, and are often the quickest way to see what's on the air.
+`tcpdump`, `tshark`, and Wireshark all work over `sdr0` exactly as with a commercial card, and are often the quickest way to see what is on the air.
 
 ### FPGA ILA
 

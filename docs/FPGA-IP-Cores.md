@@ -131,15 +131,15 @@ Every core is an AXI4-Lite slave for control (register bank named `*_s_axi.v`) a
 
 What lives inside (`ip/xpu/src/`, 21 Verilog files):
 
-- **`csma_ca.v`**: the CSMA/CA (DCF) state machine itself. Its inputs are the NAV, DIFS, and EIFS enable flags, the contention-window exponent, and the SIFS, slot, DIFS, and backoff timing parameters. It also takes the MAC-address match and TX-status feedback, and uses them all to arbitrate channel access exactly per the 802.11 distributed coordination function. This is the hardware DCF, offloaded from `mac80211`.
-- **`tx_control.v`**: sequences packet transmission (the largest logic file at 30 KB).
-- **`tsf_timer.v`**: the 64-bit TSF counter that timestamps received packets and drives timing-critical MAC operations. Readable via `xpu` registers 58 and 59, loadable via registers 2 and 3.
-- **`pkt_filter_ctl.v`**: packet address and type filtering (the FPGA side of `openwifi_configure_filter()`, which monitor mode opens fully).
-- **`phy_rx_parse.v`**: parses PHY-header fields coming out of the receiver.
-- **`rssi.v`, `iq_rssi_to_db.v`, `cca.v`, `dc_rm.v`, `mv_avg*.v`**: clear channel assessment (carrier sensing) and RSSI measurement (moving-average power, DC removal).
-- **`time_slice_gen.v`**: generates the gating for the four hardware TX queues (`slice_en[0:3]`), the mechanism behind [MAC-address time slicing](sdrctl-and-Runtime-Control.md#time-slicing-network-slicing).
-- **`spi.v`**: an SPI master that controls the AD9361 TX chain in real time. It turns the TX LO or RF switch on just before a packet and off just after (see [Architecture](Architecture.md#rf-and-baseband-frequency-and-clock-design)).
-- **`cw_exp.v`, `tx_on_detection.v`, `edge_to_flip.v`, `fifo_sample_delay.v`, `n_sym_len14_pkt.v`**: contention-window exponent, TX-onset detection, and assorted timing and FIFO helpers.
+- **`csma_ca.v`:** The CSMA/CA (DCF) state machine itself. Its inputs are the NAV, DIFS, and EIFS enable flags, the contention-window exponent, and the SIFS, slot, DIFS, and backoff timing parameters. It also takes the MAC-address match and TX-status feedback, and uses them all to arbitrate channel access exactly per the 802.11 distributed coordination function. This is the hardware DCF, offloaded from `mac80211`.
+- **`tx_control.v`:** Sequences packet transmission (the largest logic file at 30 KB).
+- **`tsf_timer.v`:** The 64-bit TSF counter that timestamps received packets and drives timing-critical MAC operations. Readable via `xpu` registers 58 and 59, loadable via registers 2 and 3.
+- **`pkt_filter_ctl.v`:** Packet address and type filtering (the FPGA side of `openwifi_configure_filter()`, which monitor mode opens fully).
+- **`phy_rx_parse.v`:** Parses PHY-header fields coming out of the receiver.
+- **`rssi.v`, `iq_rssi_to_db.v`, `cca.v`, `dc_rm.v`, `mv_avg*.v`:** Clear channel assessment (carrier sensing) and RSSI measurement (moving-average power, DC removal).
+- **`time_slice_gen.v`:** Generates the gating for the four hardware TX queues (`slice_en[0:3]`), the mechanism behind [MAC-address time slicing](sdrctl-and-Runtime-Control.md#time-slicing-network-slicing).
+- **`spi.v`:** An SPI master that controls the AD9361 TX chain in real time. It turns the TX LO or RF switch on just before a packet and off just after (see [Architecture](Architecture.md#rf-and-baseband-frequency-and-clock-design)).
+- **`cw_exp.v`, `tx_on_detection.v`, `edge_to_flip.v`, `fifo_sample_delay.v`, `n_sym_len14_pkt.v`:** Contention-window exponent, TX-onset detection, and assorted timing and FIFO helpers.
 
 `xpu` connects to *both* the ADC path (`ddc_i/q`, `mute_adc_out_to_bb`) and the demodulator (`demod_is_ongoing`, `pkt_header_valid`, `fcs_ok`, `pkt_rate`, `pkt_len`). This allows it to implement hardware ACK generation and reception, retransmission, and CCA. It is addressed by the driver as register space `xpu` (category 6) and its git build revision is readable at register 63.
 
@@ -151,11 +151,11 @@ What lives inside (`ip/xpu/src/`, 21 Verilog files):
 
 Notable source (`ip/openofdm_tx/src/`, 29 files):
 
-- **`dot11_tx.v`**: the 802.11 TX datapath FSM.
-- **The IFFT pipeline**: `ifftmain.v`, `ifftstage.v`, `butterfly.v`, `hwbfly.v`, and partial-product multipliers (`bimpy.v`, `longbimpy.v`).
-- **`convenc.v` + `punc_interlv_lut.v`**: convolutional encoder and the punctured-interleave lookup ROMs. `punc_interlv_lut.v` (about 123 KB) is the largest single file in the whole IP tree. It holds the FEC puncturing and interleaving patterns for every 802.11 MCS.
-- **Preamble ROMs**: `l_stf_rom.v` and `l_ltf_rom.v` (legacy short and long training fields), and `ht_stf_rom.v` and `ht_ltf_rom.v` (802.11n HT training fields).
-- **`modulation.v`, `crc32_tx.v`, `bitreverse.v`, `dpram.v`, `axi_fifo_bram.v`**: the modulation mapper, frame CRC, and buffering.
+- **`dot11_tx.v`:** The 802.11 TX datapath FSM.
+- **The IFFT pipeline:** `ifftmain.v`, `ifftstage.v`, `butterfly.v`, `hwbfly.v`, and partial-product multipliers (`bimpy.v`, `longbimpy.v`).
+- **`convenc.v` + `punc_interlv_lut.v`:** Convolutional encoder and the punctured-interleave lookup ROMs. `punc_interlv_lut.v` (about 123 KB) is the largest single file in the whole IP tree. It holds the FEC puncturing and interleaving patterns for every 802.11 MCS.
+- **Preamble ROMs:** `l_stf_rom.v` and `l_ltf_rom.v` (legacy short and long training fields), and `ht_stf_rom.v` and `ht_ltf_rom.v` (802.11n HT training fields).
+- **`modulation.v`, `crc32_tx.v`, `bitreverse.v`, `dpram.v`, `axi_fifo_bram.v`:** The modulation mapper, frame CRC, and buffering.
 
 <figure>
 <svg viewBox="0 0 1040 500" role="img" aria-label="openofdm transmit data flow. The core reads 64-bit frame words from transmit BRAM, creates and scrambles frame bits, calculates the FCS, convolutionally encodes, punctures, interleaves, and maps bits to constellation IQ. It inserts pilots and null subcarriers into 64 frequency bins, applies the IFFT, stores cyclic-prefix and symbol samples in FIFOs, and multiplexes them with preamble ROM samples onto a ready-valid 16-bit I and 16-bit Q output." style="width:100%;height:auto;max-width:1120px;font-family:inherit;font-size:13px">
@@ -363,12 +363,12 @@ Addressed as register space `rx` (category 4). Its `signal_watchdog` submodule p
 
 ## `tx_intf`, the transmit DAC interface
 
-Sits between the OFDM transmitter and the AD9361 DAC. It owns the 64-bit-wide, 1024-deep TX BRAM that `openofdm_tx` reads from. It packages transmit I/Q for the DAC through ADI's `axi_ad9361_dac_dma` and `util_ad9361_dac_upack` blocks. It also streams frame data in from the driver over AXI-Stream DMA, and raises the TX-done interrupt and LEDs (`tx_itrpt_led`, `tx_end_led`).
+Sits between the OFDM transmitter and the AD9361 DAC. It owns the 64-bit-wide, 1024-deep TX BRAM that `openofdm_tx` reads from. It packages transmit IQ for the DAC through ADI's `axi_ad9361_dac_dma` and `util_ad9361_dac_upack` blocks. It also streams frame data in from the driver over AXI-Stream DMA, and raises the TX-done interrupt and LEDs (`tx_itrpt_led`, `tx_end_led`).
 
 This core also holds two pieces used in research:
 
-- **`csi_fuzzer.v`**: injects a controlled *artificial* channel response into the transmitter, the hardware behind the [CSI fuzzer](Research-Features.md#csi-fuzzer-privacy-protection) privacy feature (`tx_intf` register 5).
-- **`ht_sig_crc_calc.v`**: computes the CRC for the 802.11n HT-SIG field.
+- **`csi_fuzzer.v`:** Injects a controlled *artificial* channel response into the transmitter, the hardware behind the [CSI fuzzer](Research-Features.md#csi-fuzzer-privacy-protection) privacy feature (`tx_intf` register 5).
+- **`ht_sig_crc_calc.v`:** Computes the CRC for the 802.11n HT-SIG field.
 
 Other files in this core are `tx_bit_intf.v` (the raw-bit, PHY-level TX interface and the largest file in this core), `dac_intf.v`, `tx_iq_intf.v` (which holds the 512-sample arbitrary-IQ FIFO), and `tx_status_fifo.v`. Addressed as register space `tx_intf` (category 3). See the [tx_intf register table](sdrctl-and-Runtime-Control.md#tx_intf-fpga-tx-interface).
 
@@ -376,7 +376,7 @@ Other files in this core are `tx_bit_intf.v` (the raw-bit, PHY-level TX interfac
 
 ## `rx_intf`, the receive ADC interface
 
-`rx_intf` unpacks raw ADC samples from the AD9361 through ADI's `axi_ad9361_adc_dma` and `util_ad9361_adc_pack`, converting them into per-antenna I/Q streams. It adds FCS and sequence-number bookkeeping to received frames (`byte_to_word_fcs_sn_insert.v`) and drives status LEDs (`fcs_ok_led`). The core then DMAs packets and their metadata to the processor.
+`rx_intf` unpacks raw ADC samples from the AD9361 through ADI's `axi_ad9361_adc_dma` and `util_ad9361_adc_pack`, converting them into per-antenna IQ streams. It adds FCS and sequence-number bookkeeping to received frames (`byte_to_word_fcs_sn_insert.v`) and drives status LEDs (`fcs_ok_led`). The core then DMAs packets and their metadata to the processor.
 
 The driver's `openwifi_rx_interrupt()` parses the 16-byte metadata header that `rx_intf` prepends to each received packet. The header holds the TSF timestamp, `rssi_half_db`, AGC status, length, and rate index, and the FCS-OK bit sits at the end of the frame (see [The Linux Driver](Driver-Architecture.md#the-receive-path-inside-the-driver)). It also exposes 8 debug `trigger_out` signals and supports the FPGA-internal loopback path (`rx_intf` register 3 selects "IQ from `tx_intf`" instead of "IQ from the ADC") used by [self-loopback testing](Research-Features.md#self-loopback-testing). Addressed as register space `rx_intf` (category 2), with source in `ip/rx_intf/src/` (11 files) and an `adc_intf` testbench.
 
@@ -384,12 +384,12 @@ The driver's `openwifi_rx_interrupt()` parses the 16-byte metadata header that `
 
 ## `side_ch`, the CSI and IQ capture side channel
 
-`side_ch` is openwifi's research capture core. It buffers data from the receiver's I/Q datapath and the OFDM demodulator, then streams it over a DMA channel separate from the normal packet path. With `side_ch_ctl`, you can forward per-packet CSI, equalizer output, frequency offset, raw IQ, AGC gain, and RSSI to a PC.
+`side_ch` is openwifi's research capture core. It buffers data from the receiver's IQ datapath and the OFDM demodulator, then streams it over a DMA channel separate from the normal packet path. With `side_ch_ctl`, you can forward per-packet CSI, equalizer output, frequency offset, raw IQ, AGC gain, and RSSI to a PC.
 
 Its inputs, read directly from `side_ch.v` and `side_ch_control.v`, show what it can reach:
 
 - TX-side taps (`openofdm_tx_iq0/iq1`, `tx_intf_iq0/iq1`)
-- raw ADC-rate I/Q (`sample0_in`, `sample1_in`)
+- raw ADC-rate IQ (`sample0_in`, `sample1_in`)
 - demodulator status (`demod_is_ongoing`, `long/short_preamble_detected`, `ht_unsupport`, `pkt_rate`, `pkt_len`)
 - **`csi`/`csi_valid`** and **`equalizer`/`equalizer_valid`**, the per-subcarrier channel estimate and equalizer coefficients from the OFDM receiver
 

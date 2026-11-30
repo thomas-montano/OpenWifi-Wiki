@@ -90,7 +90,7 @@ Four consequences follow from this.
 
 **hostapd does not transmit beacons.** It hands `mac80211` the beacon contents, and `mac80211` plus the driver put a beacon on the air on a timer. The [AP walkthrough](Operating-Modes.md#access-point) therefore checks the TX interrupt count in `/proc/interrupts` rather than hostapd output.
 
-**Encryption runs in software.** The driver implements no key-offload callback (there is no `set_key` in the [callback table](Driver-Contract.md#callbacks)), so `mac80211` does CCMP on the ARM cores. WPA2 works normally, but it costs processor time, so an encrypted link doesn't reach the throughput of an open one. When you are measuring peak throughput, test with security disabled.
+**Encryption runs in software.** The driver implements no key-offload callback (there is no `set_key` in the [callback table](Driver-Contract.md#callbacks)), so `mac80211` does CCMP on the ARM cores. WPA2 works normally, but it costs processor time, so an encrypted link does not reach the throughput of an open one. When you are measuring peak throughput, test with security disabled.
 
 ## The configuration files openwifi ships
 
@@ -137,7 +137,7 @@ Staying in 5 GHz avoids the problem completely, so the demo defaults to a 5 GHz 
 
 A-MPDU aggregation is **not** a hostapd setting. It is enabled when the driver loads, with `./wgd.sh 1`. See [Turning on A-MPDU aggregation](Wi-Fi-4-and-Wi-Fi-6.md#turning-on-a-mpdu-aggregation).
 
-## Debugging a link that won't come up
+## Debugging a link that does not come up
 
 Run the daemon in the foreground with verbose output. Its log shows whether the problem is above or below the daemon:
 
@@ -148,9 +148,9 @@ hostapd -dd hostapd-openwifi.conf                    # AP, instead of fosdem.sh
 
 Read the output against these three cases.
 
-- **Nothing appears in a scan.** The daemon is fine and the problem is below it. Either the AP is not beaconing, or the receiver is not hearing it. Check the AP's TX interrupt count, then antennas and distance, then [receiver sensitivity and gain](sdrctl-and-Runtime-Control.md#rx-gain).
-- **Authentication or association is attempted and times out.** Frames are going out but nothing usable is coming back. In 2.4 GHz, suspect the 11b problem first. Otherwise treat it as a link-quality problem.
-- **Association completes and then the link drops or gives no IP.** The daemons did their job. Go to [Client and link problems](Troubleshooting.md#client-and-link-problems) in Troubleshooting, starting with the DHCP server.
+- **Nothing appears in a scan:** The daemon is fine and the problem is below it. Either the AP is not beaconing, or the receiver is not hearing it. Check the AP's TX interrupt count, then antennas and distance, then [receiver sensitivity and gain](sdrctl-and-Runtime-Control.md#rx-gain).
+- **Authentication or association is attempted and times out:** Frames are going out but nothing usable is coming back. In 2.4 GHz, suspect the 11b problem first. Otherwise treat it as a link-quality problem.
+- **Association completes and then the link drops or gives no IP:** The daemons did their job. Go to [Client and link problems](Troubleshooting.md#client-and-link-problems) in Troubleshooting, starting with the DHCP server.
 
 If a config file sets `ctrl_interface`, you can also attach `wpa_cli` or `hostapd_cli` to a running daemon to inspect state and issue commands without restarting it. For example, `wpa_cli -i sdr0 status` prints the association state of a running supplicant.
 

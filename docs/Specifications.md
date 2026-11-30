@@ -8,8 +8,8 @@ This page is a **datasheet-style reference** for openwifi. It collects the numbe
 
 Every figure carries a **footnote** that points to its source so you can check it.
 
-- **The repository is authoritative.** Where a number comes from openwifi's own code, docs, or release notes, the footnote links to it. If a build script or a repo README states something different from this page, trust the repo and please fix this page.
-- **Standard-derived values are marked** with the `[^std]` footnote, which stands for the IEEE 802.11 standard. These follow from the standard and the PHY parameters openwifi implements (for example 20 MHz OFDM), not from an openwifi-specific measurement.
+- **The repository is authoritative:** Where a number comes from openwifi's own code, docs, or release notes, the footnote links to it. If a build script or a repo README states something different from this page, trust the repo and please fix this page.
+- **Standard-derived values are marked:** They carry the `[^std]` footnote, which stands for the IEEE 802.11 standard. These follow from the standard and the PHY parameters openwifi implements (for example 20 MHz OFDM), not from an openwifi-specific measurement.
 
 !!! warning "Configuration matters"
     openwifi is a *modifiable* design. Bandwidth, baseband clock, MAC timing, and even the FPGA resource footprint depend on how you build and configure it. The figures below describe the **default, open-source `master` configuration** on the reference boards unless stated otherwise.
