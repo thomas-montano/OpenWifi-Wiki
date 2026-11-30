@@ -93,7 +93,7 @@ Make your changes there, then re-integrate into the board design by re-running `
 
 ## Simulating an IP core
 
-Most cores ship a top-level testbench (`*_tb.v`), which lets you develop without hardware. As a quick start, using `openofdm_rx` as the example:
+Two of the six cores ship a testbench for the whole core, which lets you develop without hardware: `openofdm_rx` (`dot11_tb.v`) and `openofdm_tx` (`dot11_tx_tb.v`). `xpu` and `rx_intf` have unit tests for a few submodules only, under `unit_test/`. `tx_intf` and `side_ch` have no testbench. As a quick start, using `openofdm_rx` as the example:
 
 1. Create the IP's Vivado project (as above): `./create_vivado_proj.sh $XILINX_DIR openofdm_rx.tcl`.
 2. In Vivado: *Sources → Simulation Sources → sim_1 → dot11_tb*.
