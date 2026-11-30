@@ -58,6 +58,13 @@
     }
   }
 
+  function sourceTag() {
+    // Sites and AI assistants such as ChatGPT tag their links with utm_source. Only that value is sent, and
+    // only when it is a short name, so other query parameters and personal data stay in the browser.
+    const value = (new URLSearchParams(location.search).get('utm_source') || '').trim().toLowerCase();
+    if (/^[a-z0-9][a-z0-9._-]{0,63}$/.test(value)) return value;
+  }
+
   function outboundCategory(url) {
     const path = url.pathname.toLowerCase();
     if (/\.(img|zip|xz|gz|tgz|bit|xsa)$/.test(path) || path.includes('/releases/download/')) return 'download';
@@ -150,6 +157,9 @@
       if (firstPage) {
         const source = referringHost();
         if (source) fields.r = 'https://' + source;
+        // GoatCounter lists the utm_source value as the referrer, which credits visits whose browser sent no referrer.
+        const tag = sourceTag();
+        if (tag) fields.q = 'utm_source=' + tag;
         firstPage = false;
       }
       send(fields);
