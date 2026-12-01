@@ -142,7 +142,7 @@ This makes it easy to keep, share, and switch between variants. To build a varia
 
 ### test_mode
 
-`insmod sdr.ko test_mode=<value>` (or passing the value to `wgd.sh`) toggles experimental features via the `test_mode` global in `sdr.c`. `doc/README.md` says `fosdem.sh` also accepts the value, but the `test_mode` lines in [`fosdem.sh`](https://github.com/open-sdr/openwifi/blob/master/user_space/fosdem.sh) are commented out, so it has no effect there. Two bits are in use. **Bit 0 turns on A-MPDU aggregation** (default off), so `./wgd.sh 1` gives you aggregation. **Bit 1 advertises the short guard interval**, which only the driver source documents. See [Wi-Fi 4 & Wi-Fi 6 Features](Wi-Fi-4-and-Wi-Fi-6.md#short-guard-interval) for both in practice.
+`insmod sdr.ko test_mode=<value>` (or passing the value to `wgd.sh`) toggles experimental features via the `test_mode` global in `sdr.c`. `doc/README.md` says `fosdem.sh` also accepts the value, but the `test_mode` lines in [`fosdem.sh`](https://github.com/open-sdr/openwifi/blob/master/user_space/fosdem.sh) are commented out, so it has no effect there. Two bits are in use. **Bit 0 turns on A-MPDU aggregation** (default off), so `./wgd.sh 1` gives you aggregation. **Bit 1 advertises the short guard interval**, which only the driver source documents. See [Wi-Fi 4 and Wi-Fi 6 Features](Wi-Fi-4-and-Wi-Fi-6.md#short-guard-interval) for both in practice.
 
 ## Rebuilding sdrctl
 

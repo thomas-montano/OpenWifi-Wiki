@@ -22,7 +22,7 @@ Seen on neptunesdr. The flashing tool is suspect, so re-flash with a different o
 
 ### ZCU102 kernel panic, "Unable to mount root fs on unknown-block(179,2)"
 
-The same SD card boots on some ZCU102 units but not others. The SD interface likely needs to run slower. Add these to the `mmc` or `sdhci` node of the ZCU102 device tree to cap the speed (see [Boot, Kernel & Device Tree](Boot-Kernel-Device-Tree.md#the-device-tree) for how openwifi builds and edits a board's device tree):
+The same SD card boots on some ZCU102 units but not others. The SD interface likely needs to run slower. Add these to the `mmc` or `sdhci` node of the ZCU102 device tree to cap the speed (see [Boot, Kernel, and Device Tree](Boot-Kernel-Device-Tree.md#the-device-tree) for how openwifi builds and edits a board's device tree):
 
 ```text
 xlnx,has-cd = <0x1>;
@@ -51,7 +51,7 @@ Zynq> saveenv
 
 ### Wrong memory size on ADRV9361-Z7035 SoM
 
-Linux detects only half the RAM. An old `u-boot.elf` hard-coded 512 MB. Rebuild U-Boot from [analogdevicesinc/u-boot-xlnx](https://github.com/analogdevicesinc/u-boot-xlnx) and regenerate `BOOT.BIN` (build flow: [Boot, Kernel & Device Tree](Boot-Kernel-Device-Tree.md#32-bit-vs-64-bit-boot)):
+Linux detects only half the RAM. An old `u-boot.elf` hard-coded 512 MB. Rebuild U-Boot from [analogdevicesinc/u-boot-xlnx](https://github.com/analogdevicesinc/u-boot-xlnx) and regenerate `BOOT.BIN` (build flow: [Boot, Kernel, and Device Tree](Boot-Kernel-Device-Tree.md#32-bit-vs-64-bit-boot)):
 
 ```bash
 source environment_setting.sh          # your cross-toolchain setup, for example $XILINX_DIR/Vitis/2022.2/settings64.sh

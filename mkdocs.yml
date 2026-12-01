@@ -168,9 +168,9 @@ nav:
       - Specifications: Specifications.md
   - Using openwifi:
       - Operating Modes: Operating-Modes.md
-      - hostapd & wpa_supplicant: hostapd-and-wpa_supplicant.md
-      - Wi-Fi 4 & Wi-Fi 6 Features: Wi-Fi-4-and-Wi-Fi-6.md
-      - sdrctl & Runtime Control: sdrctl-and-Runtime-Control.md
+      - hostapd and wpa_supplicant: hostapd-and-wpa_supplicant.md
+      - Wi-Fi 4 and Wi-Fi 6 Features: Wi-Fi-4-and-Wi-Fi-6.md
+      - sdrctl and Runtime Control: sdrctl-and-Runtime-Control.md
       - Link Testing with iperf: Link-Testing-with-iperf.md
   - Developing:
       - Environment Setup: Development-Environment-Setup.md
@@ -183,9 +183,9 @@ nav:
           - FPGA/index.md
           - Development: FPGA-Development.md
           - IP Cores: FPGA-IP-Cores.md
-          - Simulation & Testbenches: FPGA-Simulation.md
+          - Simulation and Testbenches: FPGA-Simulation.md
       - Building SD Images: Building-SD-Images.md
-      - Boot, Kernel & Device Tree: Boot-Kernel-Device-Tree.md
+      - Boot, Kernel, and Device Tree: Boot-Kernel-Device-Tree.md
   # The short tab label ("Research") comes from the section name, while the
   # sidebar entries derive their full titles from each page's H1, so the key
   # "CSI/IQ" wording stays visible without a hand-maintained nav label.
@@ -193,10 +193,10 @@ nav:
       - Research-Features.md
       - side_ch_ctl-and-the-Side-Channel.md
   - App Notes: Application-Notes.md
-  - Help & Support:
+  - Help and Support:
       - Troubleshooting: Troubleshooting.md
       - Glossary: Glossary.md
-      - FAQ & Resources: FAQ-and-Resources.md
+      - FAQ and Resources: FAQ-and-Resources.md
       - Contributing to openwifi: Contributing-to-openwifi.md
   - openwifi source ↗: https://github.com/open-sdr/openwifi
   - Releases ↗: https://github.com/open-sdr/openwifi/releases

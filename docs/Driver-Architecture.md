@@ -59,7 +59,7 @@ The DMA channels and interrupts are not claimed at probe time. `openwifi_start()
 - **DMA channels:** The driver requests `rx_dma_s2mm` and `tx_dma_mm2s` by name.
 - **Interrupts:** The RX packet interrupt is device-tree interrupt index **1** (`sdr,rx_pkt_intr`) and the TX interrupt is index **3** (`sdr,tx_itrpt`), both registered `IRQF_SHARED`.
 
-The driver also takes two module parameters worth knowing. `test_mode` uses bit 0 to enable A-MPDU aggregation, which is what `./wgd.sh 1` sets, and bit 1 to advertise short guard interval (see [Wi-Fi 4 & Wi-Fi 6 Features](Wi-Fi-4-and-Wi-Fi-6.md#short-guard-interval)). `init_tx_att` is the initial TX attenuation in thousandths of a dB, so 3000 means 3 dB.
+The driver also takes two module parameters worth knowing. `test_mode` uses bit 0 to enable A-MPDU aggregation, which is what `./wgd.sh 1` sets, and bit 1 to advertise short guard interval (see [Wi-Fi 4 and Wi-Fi 6 Features](Wi-Fi-4-and-Wi-Fi-6.md#short-guard-interval)). `init_tx_att` is the initial TX attenuation in thousandths of a dB, so 3000 means 3 dB.
 
 ## The mac80211 callback surface
 

@@ -155,5 +155,5 @@ See [FPGA Development](FPGA-Development.md) for the build flow.
 [^tcl]: openwifi-hw [`boards/openwifi.tcl`](https://github.com/open-sdr/openwifi-hw/blob/master/boards/openwifi.tcl): `NUM_CLK_PER_US`, the FPGA baseband-clock setting (default 100 MHz).
 [^release]: openwifi [GitHub Releases](https://github.com/open-sdr/openwifi/releases): FPGA resource-utilization, Fmax, and speed-grade statements (release v1.1.0 "taiyuan," full `report_utilization` archives in v1.3.0 and v1.5.0).
 [^std]: **IEEE 802.11:** Values that follow from the standard for a 20 MHz OFDM PHY (FFT size, subcarrier counts, symbol and slot timing, legacy rate set), not from an openwifi-specific measurement.
-[^faq]: openwifi [FAQ & Resources](FAQ-and-Resources.md#frequently-asked-questions): AD9361 tuning from 70 MHz to 6 GHz, and A-MPDU and A-MSDU status.
+[^faq]: openwifi [FAQ and Resources](FAQ-and-Resources.md#frequently-asked-questions): AD9361 tuning from 70 MHz to 6 GHz, and A-MPDU and A-MSDU status.
 [^boards]: openwifi wiki [Supported Boards](Supported-Boards.md): per-board SoC, antenna capability, and baseband-clock options.

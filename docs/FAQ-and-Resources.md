@@ -16,7 +16,7 @@ openwifi is a full-stack Wi-Fi design that runs on FPGA-based SDR hardware rathe
 
 ### Which 802.11 standards does it support?
 
-802.11a/g and 802.11n (Wi-Fi 4) at 20 MHz in the open-source release. 802.11ax and other advanced features are commercial (see [openwifi.tech](https://openwifi.tech)). A feature-by-feature breakdown, including why there is no Wi-Fi 5, is on [Wi-Fi 4 & Wi-Fi 6 Features](Wi-Fi-4-and-Wi-Fi-6.md).
+802.11a/g and 802.11n (Wi-Fi 4) at 20 MHz in the open-source release. 802.11ax and other advanced features are commercial (see [openwifi.tech](https://openwifi.tech)). A feature-by-feature breakdown, including why there is no Wi-Fi 5, is on [Wi-Fi 4 and Wi-Fi 6 Features](Wi-Fi-4-and-Wi-Fi-6.md).
 
 ### Does it do MIMO or 40 MHz?
 

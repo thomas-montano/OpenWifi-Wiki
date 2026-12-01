@@ -64,7 +64,7 @@ DCF
 :   Distributed Coordination Function: the standard's name for the CSMA/CA-based channel-access method. Implemented in `csma_ca.v` inside `xpu`.
 
 DCXO
-:   Digitally controlled crystal oscillator: the AD9361's tunable reference crystal. A board overlay sets its coarse and fine tuning (`adi,dcxo-coarse-and-fine-tune`) to trim the frequency. See [Boot, Kernel & Device Tree](Boot-Kernel-Device-Tree.md#what-a-board-overlay-adds).
+:   Digitally controlled crystal oscillator: the AD9361's tunable reference crystal. A board overlay sets its coarse and fine tuning (`adi,dcxo-coarse-and-fine-tune`) to trim the frequency. See [Boot, Kernel, and Device Tree](Boot-Kernel-Device-Tree.md#what-a-board-overlay-adds).
 
 Device tree (DTB / DTS / DTSO)
 :   The data structure that describes to Linux what hardware is present and at which addresses and interrupts. openwifi builds a board's `devicetree.dtb` by layering overlays (`.dtso`) onto a stock board tree. Porting a board is largely a device-tree exercise.
@@ -181,7 +181,7 @@ OFDM
 :   Orthogonal Frequency-Division Multiplexing: the multi-subcarrier modulation used by 802.11a/g/n. openwifi's PHY is OFDM-only (hence no 802.11b compatibility).
 
 OFDMA
-:   Orthogonal Frequency-Division Multiple Access: the 802.11ax (Wi-Fi 6) feature that assigns subcarrier groups to different users at once. Not in the open-source release, but explored in openwifi research. See [Wi-Fi 4 & Wi-Fi 6 Features](Wi-Fi-4-and-Wi-Fi-6.md#wi-fi-6-80211ax).
+:   Orthogonal Frequency-Division Multiple Access: the 802.11ax (Wi-Fi 6) feature that assigns subcarrier groups to different users at once. Not in the open-source release, but explored in openwifi research. See [Wi-Fi 4 and Wi-Fi 6 Features](Wi-Fi-4-and-Wi-Fi-6.md#wi-fi-6-80211ax).
 
 openofdm
 :   The open-source 802.11 OFDM receiver project openwifi's `openofdm_rx` core is based on (openwifi's fork lives on the `dot11zynq` branch).
@@ -214,7 +214,7 @@ RTS/CTS
 :   Request To Send / Clear To Send: the 802.11 handshake that reserves the channel (via the NAV) before a data frame, mitigating hidden-node collisions. openwifi's `xpu` generates and honors it in hardware, gated by the packet-length threshold (`set_rts_threshold`).
 
 RU (Resource Unit)
-:   A group of OFDMA subcarriers (26, 52, 106, or 242 tones in a 20 MHz channel) assigned to one station, so several stations can share a single 802.11ax transmission. Not in the open-source release. See [Wi-Fi 4 & Wi-Fi 6 Features](Wi-Fi-4-and-Wi-Fi-6.md#a-short-80211-primer).
+:   A group of OFDMA subcarriers (26, 52, 106, or 242 tones in a 20 MHz channel) assigned to one station, so several stations can share a single 802.11ax transmission. Not in the open-source release. See [Wi-Fi 4 and Wi-Fi 6 Features](Wi-Fi-4-and-Wi-Fi-6.md#a-short-80211-primer).
 
 SDR
 :   Software-Defined Radio: a radio whose signal processing is done in software or programmable logic rather than fixed hardware. openwifi is a full-stack Wi-Fi design on SDR hardware.
@@ -271,7 +271,7 @@ VCXO
 :   Voltage-Controlled Crystal Oscillator: a tunable reference clock. Some boards (E310 v2, SDRPi) add one, with an external reference, for a more stable clock (useful for time synchronization and TSN).
 
 VDMA
-:   Video DMA: a Xilinx AXI DMA variant for video streams. openwifi does not use it, but one kernel patch comments out a VDMA call in the AXI-HDMI driver that otherwise breaks the build once Xilinx AXI DMA is enabled. See [Boot, Kernel & Device Tree](Boot-Kernel-Device-Tree.md#the-kernel-patches).
+:   Video DMA: a Xilinx AXI DMA variant for video streams. openwifi does not use it, but one kernel patch comments out a VDMA call in the AXI-HDMI driver that otherwise breaks the build once Xilinx AXI DMA is enabled. See [Boot, Kernel, and Device Tree](Boot-Kernel-Device-Tree.md#the-kernel-patches).
 
 Viterbi decoder
 :   The algorithm that decodes convolutional FEC on receive. openwifi uses a Xilinx IP core to implement it. The core's **evaluation license** halts a running board's receiver after about 2 hours. See [Troubleshooting](Troubleshooting.md#reception-dies-after-2-hours).

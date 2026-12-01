@@ -110,7 +110,7 @@ openwifi pins several toolchains and upstream projects, and they intentionally d
 |---|---|---|---|
 | Vivado + Vitis | **2022.2** (needs `Vitis`, not `Vitis_HLS`) | openwifi-hw build scripts | Free tier suffices for Zynq-7020 boards. ZC706, ZCU102, and Z7035 need a license to *rebuild* the FPGA. The openwifi and openwifi-hw build scripts require this version. Older instructions that name 2021.1 no longer apply. See [FPGA Development](FPGA-Development.md#prerequisites). |
 | ADI HDL reference design (`adi-hdl` submodule) | tag **`2022_R2`** | `prepare_adi_lib.sh` | The FPGA design is built on top of it. The script checks out the tag, so the older commit recorded in the submodule does not apply. |
-| ADI Linux kernel (`adi-linux` and `adi-linux-64`) | branch **`2026_R1`**, Linux **6.12** | `prepare_kernel.sh` | Patched by `ad9361_v6_12.patch`. See [Boot, Kernel & Device Tree](Boot-Kernel-Device-Tree.md#the-kernel). |
+| ADI Linux kernel (`adi-linux` and `adi-linux-64`) | branch **`2026_R1`**, Linux **6.12** | `prepare_kernel.sh` | Patched by `ad9361_v6_12.patch`. See [Boot, Kernel, and Device Tree](Boot-Kernel-Device-Tree.md#the-kernel). |
 | `openofdm` receiver (submodule) | commit **`2bb3ad1`** on branch **`dot11zynq`** (HLS variant on **`dot11zynq_hls`**) | `openwifi-hw` submodule pin, checked out by `get_ip_openofdm_rx.sh` | Backs the `openofdm_rx` core. |
 | ADI Kuiper base image | **2023-12-13 release** (`image_2023-12-13-ADI-Kuiper-full.zip`, tagged `2022_r2`) | flashed manually | Only the starting rootfs. You build a current kernel on top. See [Building SD Images](Building-SD-Images.md#adi-kuiper-build-from-scratch). |
 | OpenWrt (alternative to Kuiper) | branch **`openwrt-openwifi_v25.12.5`** = OpenWrt **25.12.5**, Linux **6.12**, mac80211 **6.18** | `openwrt-openwifi` repo | Docker-only build, no Vivado. See [Building SD Images](Building-SD-Images.md#openwrt). |
@@ -124,7 +124,7 @@ openwifi pins several toolchains and upstream projects, and they intentionally d
 ## Where do you look for…?
 
 ### …runtime behavior (rates, power, CCA, ACK, slicing)
-`openwifi/user_space/`: dozens of helper scripts wrap `sdrctl` register writes. Start with the [sdrctl & Runtime Control](sdrctl-and-Runtime-Control.md) page. The tool itself is `openwifi/user_space/sdrctl_src/`.
+`openwifi/user_space/`: dozens of helper scripts wrap `sdrctl` register writes. Start with the [sdrctl and Runtime Control](sdrctl-and-Runtime-Control.md) page. The tool itself is `openwifi/user_space/sdrctl_src/`.
 
 ### …the driver and how Linux talks to the hardware
 `openwifi/driver/`: `sdr.c` (the `mac80211` driver), `sdrctl_intf.c` (the `sdrctl` netlink handler), `sysfs_intf.c` (statistics), `hw_def.h` (register addresses). See [Architecture](Architecture.md).
@@ -136,7 +136,7 @@ openwifi pins several toolchains and upstream projects, and they intentionally d
 Three places cooperate: `openwifi-hw/ip/side_ch/` (the FPGA capture engine), `openwifi/driver/side_ch/` (the `side_ch.ko` kernel module), and `openwifi/user_space/side_ch_ctl_src/` (the `side_ch_ctl` tool plus the Python and MATLAB display scripts). See [Research Features](Research-Features.md).
 
 ### …how a board boots (kernel, device tree, U-Boot, BOOT.BIN)
-`openwifi/kernel_boot/`: per-board boot artifacts under `boards/<board_name>/`, kernel patches, and the device-tree overlay machinery (`construct_device_tree.sh`, `openwifi_32_ad9361.dtso`, and `openwifi_64_ad9361.dtso`). See [Boot, Kernel & Device Tree](Boot-Kernel-Device-Tree.md).
+`openwifi/kernel_boot/`: per-board boot artifacts under `boards/<board_name>/`, kernel patches, and the device-tree overlay machinery (`construct_device_tree.sh`, `openwifi_32_ad9361.dtso`, and `openwifi_64_ad9361.dtso`). See [Boot, Kernel, and Device Tree](Boot-Kernel-Device-Tree.md).
 
 ### …adding or porting a board
 Both repos: `openwifi-hw/boards/<board_name>/` (Vivado project) and `openwifi/kernel_boot/boards/<board_name>/` (device tree and boot files). See [FPGA Development → Porting to a new board](FPGA-Development.md#porting-to-a-new-board).
@@ -192,4 +192,4 @@ All openwifi repositories are **dual-licensed**. [AGPLv3](https://www.gnu.org/li
 
 Contributing to any repo requires signing a CLA (Individual or Entity, generated via the [Project Harmony](http://www.harmonyagreements.org/) framework) and emailing it to `Filip.Louagie@UGent.be` before your first contribution. See each repo's `CONTRIBUTING.md`.
 
-The project originated at **Ghent University and imec** (Xianjun Jiao, Wei Liu, Michael Mehari, and contributors). It was funded by the EU H2020 [ORCA project](https://www.orca-project.eu/) (grant 732174) and by [NLnet](https://nlnet.nl/) through NGI Zero. See [FAQ & Resources](FAQ-and-Resources.md) for citation info and the publication list.
+The project originated at **Ghent University and imec** (Xianjun Jiao, Wei Liu, Michael Mehari, and contributors). It was funded by the EU H2020 [ORCA project](https://www.orca-project.eu/) (grant 732174) and by [NLnet](https://nlnet.nl/) through NGI Zero. See [FAQ and Resources](FAQ-and-Resources.md) for citation info and the publication list.

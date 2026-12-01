@@ -397,7 +397,7 @@ Although the open release stops at Wi-Fi 4, openwifi is the base of published Wi
 
 ### If you need Wi-Fi 6 today
 
-The open release can approximate many Wi-Fi 6 scheduling experiments through programmable MAC controls. Every MAC timing parameter, CCA threshold, and queue is configurable (see [sdrctl & Runtime Control](sdrctl-and-Runtime-Control.md) and [Research Features](Research-Features.md)). Check those controls before deciding whether you need the 11ax PHY. For the commercial version and subscription tiers, contact the team through [openwifi.tech](https://openwifi.tech).
+The open release can approximate many Wi-Fi 6 scheduling experiments through programmable MAC controls. Every MAC timing parameter, CCA threshold, and queue is configurable (see [sdrctl and Runtime Control](sdrctl-and-Runtime-Control.md) and [Research Features](Research-Features.md)). Check those controls before deciding whether you need the 11ax PHY. For the commercial version and subscription tiers, contact the team through [openwifi.tech](https://openwifi.tech).
 
 ## Sources
 

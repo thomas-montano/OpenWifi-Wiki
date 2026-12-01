@@ -103,7 +103,7 @@ It builds and copies onto the card:
 - the **boot image**: `kernel_boot/boards/$BOARD_NAME/output_boot_bin/BOOT.BIN`
 - the openwifi **driver**, and the **`user_space` + `webserver`** files.
 
-(See [Boot, Kernel & Device Tree](Boot-Kernel-Device-Tree.md) for how those three artifacts are built.)
+(See [Boot, Kernel, and Device Tree](Boot-Kernel-Device-Tree.md) for how those three artifacts are built.)
 
 ### 4. Configure the board files and first boot
 
@@ -433,6 +433,6 @@ The build reads the XSA from `openwifi-hw-img` by default, like the other boards
 ## Related pages
 
 - [Getting Started](Getting-Started.md): flashing a prebuilt image and first bring-up.
-- [Boot, Kernel & Device Tree](Boot-Kernel-Device-Tree.md): how the kernel, device tree, and `BOOT.BIN` that these builds install are produced.
+- [Boot, Kernel, and Device Tree](Boot-Kernel-Device-Tree.md): how the kernel, device tree, and `BOOT.BIN` that these builds install are produced.
 - [Software Development Workflow](Software-Development-Workflow.md): driver rebuilds and the live reload loop.
 - [Troubleshooting](Troubleshooting.md#boot-and-networking): boot and OpenWrt-specific issues.

@@ -130,7 +130,7 @@ The project is split across four repositories, because the driver and the FPGA d
 
     [:octicons-arrow-right-24: Application Notes](Application-Notes.md)
 
--   :material-lifebuoy:{ .lg .middle } __Help & support__
+-   :material-lifebuoy:{ .lg .middle } __Help and support__
 
     ---
 

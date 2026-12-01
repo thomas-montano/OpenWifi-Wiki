@@ -22,7 +22,7 @@ The wiki is not the source of truth. When the wiki and an upstream repository di
 
 ## Repository layout
 
-- `mkdocs.yml`: the single source of truth for the site. Holds the theme, plugins, Markdown extensions, build validation, and the full `nav` tree that groups pages into sections (Home, Using openwifi, Developing, Research, App Notes, Help & Support).
+- `mkdocs.yml`: the single source of truth for the site. Holds the theme, plugins, Markdown extensions, build validation, and the full `nav` tree that groups pages into sections (Home, Using openwifi, Developing, Research, App Notes, and Help and Support).
 - `docs/`: all pages, mostly flat at the top level. Two subdirectories, `docs/Software/` and `docs/FPGA/`, hold only section landing pages (`index.md`). Page file names use kebab case (`Getting-Started.md`).
 - `includes/abbreviations.md`: shared acronym list, auto-appended to every page by the `pymdownx.snippets` extension, giving each listed acronym a hover tooltip wiki-wide.
 - `docs/assets/img/`: diagrams and screenshots copied from the upstream repos, referenced as `![alt](assets/img/name.ext)`.
