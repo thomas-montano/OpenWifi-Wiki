@@ -22,7 +22,7 @@ Seen on neptunesdr. The flashing tool is suspect, so re-flash with a different o
 
 ### ZCU102 kernel panic, "Unable to mount root fs on unknown-block(179,2)"
 
-The same SD card boots on some ZCU102 units but not others. The SD interface likely needs to run slower. Add these to the mmc/sdhci node of the ZCU102 device tree to cap the speed (see [Boot, Kernel & Device Tree](Boot-Kernel-Device-Tree.md#the-device-tree) for how openwifi builds and edits a board's device tree):
+The same SD card boots on some ZCU102 units but not others. The SD interface likely needs to run slower. Add these to the `mmc` or `sdhci` node of the ZCU102 device tree to cap the speed (see [Boot, Kernel & Device Tree](Boot-Kernel-Device-Tree.md#the-device-tree) for how openwifi builds and edits a board's device tree):
 
 ```text
 xlnx,has-cd = <0x1>;
@@ -47,7 +47,7 @@ Zynq> saveenv
 ```
 
 !!! warning "This resets all U-Boot variables"
-    `env default -a` + `saveenv` permanently restores factory defaults and erases any custom U-Boot variables you set. Reboot the board afterwards. It should then boot normally.
+    `env default -a` + `saveenv` permanently restores factory defaults and erases any custom U-Boot variables you set. Reboot the board afterward. It should then boot normally.
 
 ### Wrong memory size on ADRV9361-Z7035 SoM
 
@@ -113,7 +113,7 @@ Some FMCOMMS2/3/4 boards ship with a wrong or empty FRU EEPROM, which crashes so
 
 ### `Unsupported PRODUCT_ID 0xFF` at AD9361 probe
 
-Same root cause as the [bad/empty EEPROM](#fmcomms-board-causes-a-linux-crash-bad-or-empty-eeprom) above, and the same `fru_tools` fix applies.
+Same root cause as the [bad or empty EEPROM](#fmcomms-board-causes-a-linux-crash-bad-or-empty-eeprom) above, and the same `fru_tools` fix applies.
 
 ### `Unsupported PRODUCT_ID 0x00` at AD9361 probe
 
@@ -218,12 +218,12 @@ openwifi_tx: 70B RC0 10M FC0040 DI0000 ADDRffff.../6655443322aa/ffff... flag4001
 - `70B` = length
 - `10M` = requested rate, printed in units of 100 kbps, so 1.0 Mbps 802.11b, which openwifi converts to 6 Mbps OFDM
 - `FC0040` = Frame Control
-- `ADDR` = addr1/2/3
+- `ADDR` = addr1, addr2, and addr3
 - `SC20_1` = sequence number 20, set by the driver
 - `retr1` = no retransmission needed (`retrN` = up to N transmissions)
 - `ack0` = no ACK needed
 - `prio0`/`q0` = Linux priority / FPGA queue
-- `wr19 rd18` = ring write/read indices
+- `wr19 rd18` = ring write and read indices
 
 **Reading a TX-interrupt print:**
 

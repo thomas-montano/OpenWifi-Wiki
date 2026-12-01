@@ -16,7 +16,7 @@ This page takes you from an empty SD card to a working openwifi access point tha
 - An Ethernet cable between the board and your PC.
 - Optionally a USB-UART cable for a serial console, which helps a lot when networking does not come up.
 
-**Supported boards.** The most common ones are below. The full matrix, per-board hardware notes, and the GPIO and LED debug map are on the [Supported Boards](Supported-Boards.md) page.
+**Supported boards:** The most common ones are below. The full matrix, per-board hardware notes, and the GPIO and LED debug map are on the [Supported Boards](Supported-Boards.md) page.
 
 | `board_name` | Hardware | Vivado license needed to rebuild FPGA? |
 |---|---|---|
@@ -59,7 +59,7 @@ This page takes you from an empty SD card to a working openwifi access point tha
     # sudo dd bs=512 count="$SECTORS" if="$IMG" of="$SD"
     ```
 
-    Afterwards the card should show two partitions, `BOOT` and `rootfs`.
+    Afterward, the card should show two partitions, `BOOT` and `rootfs`.
 
 3. Configure the card for your board (do this on your PC before first boot):
     - Copy everything from `BOOT/openwifi/<board_name>/` into the root of the `BOOT` partition.
@@ -73,7 +73,7 @@ This page takes you from an empty SD card to a working openwifi access point tha
 
 1. Insert the SD card and set the board's boot-mode jumpers or switches to SD boot. Connect the antennas and power on.
 
-    openwifi transmits and receives on the AD9361's first channel (`tx0` and `rx0`) by default, using its A ports. On FMCOMMS2/3/4 cards these are the connectors labeled **TX1A** and **RX1A**. On other boards, check the board documentation for the connectors wired to TX1 and RX1. You can switch antennas at runtime, see [Antenna selection](sdrctl-and-Runtime-Control.md#antenna-selection).
+    openwifi transmits and receives on the AD9361's first channel (`tx0` and `rx0`) by default, using its A ports. On FMCOMMS2/3/4 cards these are the connectors labeled **TX1A** and **RX1A**. On other boards, check the board documentation for the connectors wired to TX1 and RX1. To switch antennas at runtime, see [Antenna selection](sdrctl-and-Runtime-Control.md#antenna-selection).
 
 2. Give your PC's Ethernet interface the static IP `192.168.10.1` (netmask 255.255.255.0). The board boots with IP `192.168.10.122`.
 3. Log in (password: `openwifi`):

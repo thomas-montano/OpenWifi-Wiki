@@ -94,7 +94,7 @@ The project is split across four repositories, because the driver and the FPGA d
 
 </div>
 
-**Explore by area.** Each card jumps into a part of the project. The sidebar lists every page within that area.
+**Explore by area:** Each card jumps into a part of the project. The sidebar lists every page within that area.
 
 <div class="grid cards" markdown>
 

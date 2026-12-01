@@ -135,9 +135,9 @@ A successful `get` prints the register's current value. If a command fails, the 
 
 ```bash
 ./sdrctl dev sdr0 get reg xpu 11        # read first
-./sdrctl dev sdr0 set reg xpu 11 9      # bit3=1 + bits2-0=001 ⇒ max 1 retransmission
-./sdrctl dev sdr0 set reg xpu 11 16     # bit4=1 ⇒ disable auto ACK TX (after RX)
-./sdrctl dev sdr0 set reg xpu 11 32     # bit5=1 ⇒ do not expect ACK RX (after TX)
+./sdrctl dev sdr0 set reg xpu 11 9      # bit 3 = 1 and bits [2:0] = 001 ⇒ max 1 retransmission
+./sdrctl dev sdr0 set reg xpu 11 16     # bit 4 = 1 ⇒ disable auto ACK TX (after RX)
+./sdrctl dev sdr0 set reg xpu 11 32     # bit 5 = 1 ⇒ do not expect ACK RX (after TX)
 ./sdrctl dev sdr0 set reg xpu 11 48     # disable both ACK TX and RX
 ./sdrctl dev sdr0 set reg xpu 11 25     # 11001: keep the retx setting AND disable ACK TX
 ```
@@ -264,7 +264,7 @@ Prefer this dBm setting (`drv_xpu` register 0, or `set_lbt_th.sh` above) to tune
 | 0 | Reset (per-bit to sub-modules, 1=reset, 0=normal) |
 | 2 | Enable or disable RX interrupt: 256=disable, 0=enable |
 | 3 | Loopback IQ source: 256=from `tx_intf`, 0=from AD9361 ADC |
-| 6 | Abnormal packet-length threshold (bits 31-16). DMA terminates if length outside 14..threshold |
+| 6 | Abnormal packet-length threshold (bits [31:16]). DMA terminates if length outside 14..threshold |
 | 11 | RX digital IQ gain (left-shift count, default 4) |
 | 13 | Delay from RX DMA complete to RX interrupt (unit 0.1 µs) |
 | 16 | RX antenna selection: 0=ant0 (default), 1=ant1 |
@@ -277,16 +277,16 @@ Prefer this dBm setting (`drv_xpu` register 0, or `set_lbt_th.sh` above) to tune
 |---|---|
 | 0 | Reset (per-bit) |
 | 1 | Arbitrary-IQ write port (write IQ samples for test TX) |
-| 4 | CTS-to-Self config (auto-set by driver): bit31 enable, bit30 rate-select, bits23-8 duration |
+| 4 | CTS-to-Self config (auto-set by driver): bit 31 enable, bit 30 rate-select, bits [23:8] duration |
 | 5 | CSI-fuzzer config (see [Research Features](Research-Features.md#csi-fuzzer-privacy-protection)) |
-| 6 | CTS-to-Self send delay for SIFS (0.1 µs, bits13-0 for 2.4 GHz, bits29-16 for 5 GHz) |
-| 7 | Arbitrary-IQ mode and trigger (bit0 mode, bit1 trigger) |
+| 6 | CTS-to-Self send delay for SIFS (0.1 µs, bits [13:0] for 2.4 GHz, bits [29:16] for 5 GHz) |
+| 7 | Arbitrary-IQ mode and trigger (bit 0 mode, bit 1 trigger) |
 | 11 | "Almost full" FIFO threshold (driver reads the 4-bit flag from reg 21) |
 | 13 | TX digital IQ gain before DAC (raise for more TX power, hurts EVM if too high) |
-| 16 | TX antenna + CDD: bit1 selects ant0 or ant1, bit4 enables simple CDD (1-sample delay across two antennas) |
+| 16 | TX antenna + CDD: bit 1 selects ant0 or ant1, bit 4 enables simple CDD (1-sample delay across two antennas) |
 | 21 | Per-queue "almost full" flags (4 bits) |
-| 22–25 | Per-packet TX status read back by the TX interrupt (CW, retrans count, block-ACK bitmap, etc.) |
-| 26 | Runtime TX-queue lengths: bits 6-0 q0, 14-8 q1, 22-16 q2, 30-24 q3 |
+| 22–25 | Per-packet TX status read back by the TX interrupt (CW, retransmission count, and block-ACK bitmap, among others) |
+| 26 | Runtime TX-queue lengths: bits [6:0] q0, [14:8] q1, [22:16] q2, [30:24] q3 |
 
 (Registers 8,15,17 are per-packet configs set automatically by the driver.)
 
@@ -296,15 +296,15 @@ Prefer this dBm setting (`drv_xpu` register 0, or `set_lbt_th.sh` above) to tune
 |---|---|
 | 0 | Reset (per-bit) |
 | 1 | Misc: smoothing, sync-short sensitivity, watchdog gating, EQ monitor (see `openofdm_rx.v`) |
-| 2 | Power-trigger & DC-detection thresholds (bits10-0 power in rssi_half_db, bits23-16 DC) |
+| 2 | Power-trigger and DC-detection thresholds (bits [10:0] power in rssi_half_db, bits [23:16] DC) |
 | 3 | Minimum plateau for short-preamble detection |
-| 4 | Soft-decoding flag (bit0) + abnormal-length thresholds |
-| 5 | FFT window shift (bits3-0, default 4) + small-EQ monitor threshold |
+| 4 | Soft-decoding flag (bit 0) + abnormal-length thresholds |
+| 5 | FFT window shift (bits [3:0], default 4) + small-EQ monitor threshold |
 | 17 | Selects which watchdog event reg 30 counts (0=phase offset too big, 1=too many small EQ out, 2=DC detected, 3=pkt too short, 4=pkt too long) |
 | 18 | sync_short phase-offset (freq-offset) watchdog threshold |
-| 19 | phase-offset override (bit31 enable, bits15-0 signed value) |
+| 19 | phase-offset override (bit 31 enable, bits [15:0] signed value) |
 | 20 | PHY RX state history (read-only). **If the last digit is always 3, the Viterbi decoder has halted** (see [Reception dies after ~2 hours](Troubleshooting.md#reception-dies-after-2-hours)) |
-| 21 | Read back Fc (MHz, bits31-16) and phase_offset (bits15-0) |
+| 21 | Read back Fc (MHz, bits [31:16]) and phase_offset (bits [15:0]) |
 | 30 | Read the selected watchdog counter. Writing clears it |
 | 31 | Git revision of the receiver build (hex) |
 
@@ -321,29 +321,29 @@ Prefer this dBm setting (`drv_xpu` register 0, or `set_lbt_th.sh` above) to tune
 | reg | Meaning |
 |---|---|
 | 0 | Reset (per-bit) |
-| 1 | RX and self-IQ configuration during TX. bit0: 0=auto self-RX-mute on TX, 1=manual (then bit31 1=mute, 0=unmute). bit2: 1=send all RX to Linux (no filtering). **Set `xpu 1 1` to unmute self-RX for loopback and CSI radar.** |
-| 2 / 3 | TSF timer low 32 / high 31 bits. Reload triggers on the falling edge of reg 3 bit31 (write 1 then 0). |
+| 1 | RX and self-IQ configuration during TX. bit 0: 0=auto self-RX-mute on TX, 1=manual (then bit 31 1=mute, 0=unmute). bit 2: 1=send all RX to Linux (no filtering). **Set `xpu 1 1` to unmute self-RX for loopback and CSI radar.** |
+| 2 / 3 | TSF timer low 32 / high 31 bits. Reload triggers on the falling edge of reg 3 bit 31 (write 1 then 0). |
 | 4 | Band, channel, and ERP short slot (CSMA config, auto-set by Linux, channel = frequency in MHz) |
-| 5 | DIFS and backoff advance (µs) for TX preparation, bits31-16 abnormal-length threshold |
-| 6 | Multi-purpose CSMA: bits7-0 forced idle after decode (µs), bit31 NAV disable, bit30 DIFS disable, bit29 EIFS disable, bit28 dynamic-CW disable |
-| 7 | RSSI report offset (bits26-16) + AD9361 gpio/gain sync delay (bits6-0) |
+| 5 | DIFS and backoff advance (µs) for TX preparation, bits [31:16] abnormal-length threshold |
+| 6 | Multi-purpose CSMA: bits [7:0] forced idle after decode (µs), bit 31 NAV disable, bit 30 DIFS disable, bit 29 EIFS disable, bit 28 dynamic-CW disable |
+| 7 | RSSI report offset (bits [26:16]) + AD9361 gpio/gain sync delay (bits [6:0]) |
 | 8 | RSSI threshold for CCA (rssi_half_db, auto-set). `xpu 8 <big>` disables CCA. |
-| 9 | Low-MAC timing (bit31 manual): PHY RX delay, SIFS, slot time, OFDM symbol time, preamble+SIG time (µs) |
+| 9 | Low-MAC timing (bit 31 manual): PHY RX delay, SIFS, slot time, OFDM symbol time, preamble+SIG time (µs) |
 | 10 | BB↔RF delay tuning (0.1 µs): BB-RF delay, RF end extension, BB-TX-start→RF-on, BB-TX-end→RF-off |
-| 11 | ACK control & max retransmission (see [above](#retransmission-and-ack-control-xpu-register-11)) |
-| 12 | AMPDU control: bit0 start receiving AMPDU, bits4-1 tid, bit31 tid-enable |
+| 11 | ACK control and max retransmission (see [above](#retransmission-and-ack-control-xpu-register-11)) |
+| 12 | AMPDU control: bit 0 start receiving AMPDU, bits [4:1] tid, bit 31 tid-enable |
 | 13 | SPI controller: 1=disable SPI control (TX RF always on), 0=normal (RF on only during TX) |
 | 16 / 17 | Wait-for-ACK timing in 2.4 GHz / 5 GHz (0.1 µs): decode timeout, PHY-header detect timeout, FCS-required bit |
-| 18 | ACK send delay (0.1 µs): bits14-0 for 2.4 GHz, bits30-16 for 5 GHz |
+| 18 | ACK send delay (0.1 µs): bits [14:0] for 2.4 GHz, bits [30:16] for 5 GHz |
 | 19 | Per-queue CW min/max (4 bits each for q0..q3, auto-set by `openwifi_conf_tx()`) |
-| 20 / 21 / 22 | Slice (queue TX gate) total cycle, start time, and end time (bits21-20 select queue, bits19-0 µs) |
+| 20 / 21 / 22 | Slice (queue TX gate) total cycle, start time, and end time (bits [21:20] select queue, bits [19:0] µs) |
 | 26 | CTS-to-RTS setting (extra duration, rate or MCS, enable bit) |
-| 27 | FPGA packet-filter config (passing bits13-0, dropping bits24-16, see `openwifi_configure_filter()`) |
+| 27 | FPGA packet-filter config (passing bits [13:0], dropping bits [24:16], see `openwifi_configure_filter()`) |
 | 28 / 29 | BSSID filter low 32 / high 16 bits (auto-set) |
 | 30 / 31 | Self MAC address low 32 / high 16 bits (auto-set) |
 | 57 | `rssi_half_db` (signal strength in units of 0.5 dB) read-back with channel idle and CSMA state (pair with `rssi_openwifi_show.sh` or `rssi_ad9361_show.sh`) |
 | 58 / 59 | TSF runtime value, low word / high word (read-only) |
-| 62 | addr2 of the last RX packet, read back (bits31-0 from addr2 bits47-16) |
+| 62 | addr2 of the last RX packet, read back (bits [31:0] from addr2 bits [47:16]) |
 | 63 | Git revision of the FPGA build (hex) |
 
 ---

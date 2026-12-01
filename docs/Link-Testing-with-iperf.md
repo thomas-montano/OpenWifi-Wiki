@@ -280,5 +280,5 @@ If the bitstream was built with the Xilinx Viterbi decoder evaluation license, r
 
 ## Sources
 
-[^readme]: openwifi [`README.md`](https://github.com/open-sdr/openwifi/blob/master/README.md): the "Performance (best case: aggregation/AMPDU on)" list gives iperf throughput as TCP 40~50Mbps and UDP 50Mbps. The README gives no commands, topology, or iperf version for these figures.
+[^readme]: openwifi [`README.md`](https://github.com/open-sdr/openwifi/blob/master/README.md): the "Performance (best case: aggregation/AMPDU on)" list gives iperf throughput as 40 to 50 Mbps for TCP and 50 Mbps for UDP. The README gives no commands, topology, or iperf version for these figures.
 [^fosdem]: openwifi [`user_space/fosdem.sh`](https://github.com/open-sdr/openwifi/blob/master/user_space/fosdem.sh): the `test_mode` handling and the `./wgd.sh` call are commented out. The script sets the `sdr0` address, restarts the DHCP server, and starts `hostapd` and the demo webserver.

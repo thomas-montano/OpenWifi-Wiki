@@ -85,7 +85,7 @@ If you see `Cell: Not-Associated`, wait and re-run `iwconfig sdr0` until the Cel
 iwconfig sdr0
 ```
 
-The second node should discover and **join the same Cell ID** automatically. Once both show the same cell, they can ping each other. (`sdr-ad-hoc-join.sh` is the companion helper.) If the cells do not match, adjust antennas/distance and retry.
+The second node should discover and **join the same Cell ID** automatically. Once both show the same cell, they can ping each other. (`sdr-ad-hoc-join.sh` is the companion helper.) If the cells do not match, adjust the antennas or the distance and retry.
 
 ## Monitor mode
 
@@ -143,12 +143,12 @@ Watch them arrive on any other device sniffing channel 11.
 The `-e` subtype maps, one per packet type:
 
 - Management (`-t m`): 8=Beacon, A=Disassoc, B=Auth, C=Deauth
-- Control (`-t c`): A/B/C/D = PS-Poll/RTS/CTS/ACK
-- Data (`-t d`): 0/1/2/8 = Data/Data+CF-Ack/Data+CF-Poll/QoS-Data
+- Control (`-t c`): A=PS-Poll, B=RTS, C=CTS, D=ACK
+- Data (`-t d`): 0=Data, 1=Data+CF-Ack, 2=Data+CF-Poll, 8=QoS-Data
 
 To customize full frame contents, edit the `ieee_hdr_*` byte arrays in `inject_80211.c`. The packet-format notes in the openwifi [`doc/app_notes/`](https://github.com/open-sdr/openwifi/tree/master/doc/app_notes) directory describe the byte and bit ordering.
 
-**Controlling ACK behavior for injection.** Even in monitor mode, the FPGA still auto-transmits an ACK when it receives a matching data frame. To stop that (usually what you want when injecting/fuzzing), disable hardware ACK TX:
+**Controlling ACK behavior for injection:** Even in monitor mode, the FPGA still auto-transmits an ACK when it receives a matching data frame. To stop that (usually what you want when injecting or fuzzing), disable hardware ACK TX:
 
 ```bash
 sdrctl dev sdr0 set reg xpu 11 16
@@ -156,7 +156,7 @@ sdrctl dev sdr0 set reg xpu 11 16
 
 You can likewise force ACK *expectation* and retransmission count from the driver (`pkt_need_ack`, `retry_limit_raw` in `openwifi_tx()` of `sdr.c`). See [sdrctl](sdrctl-and-Runtime-Control.md#retransmission-and-ack-control-xpu-register-11) for the register-level controls.
 
-**Link performance testing.** Inject a sweep of rates and payload sizes, capture with `tcpdump`, and post-process with the provided `analyze_80211` tool:
+**Link performance testing:** Inject a sweep of rates and payload sizes, capture with `tcpdump`, and post-process with the provided `analyze_80211` tool:
 
 ```bash
 # receiver side
@@ -172,7 +172,7 @@ Since April 2025, `inject_80211` writes the full `-a` and `-b` values into the h
 
 openwifi is **OFDM-only** and therefore not backward-compatible with 802.11b. This matters at connection setup, since 2.4 GHz devices often fall back to 11b rates for beacons and management frames. The fix is to suppress 11b rates on both ends:
 
-- **On the openwifi AP:** The provided `hostapd-openwifi.conf` already suppresses 11b rates (`supported_rates` / `basic_rates`).
+- **On the openwifi AP:** The provided `hostapd-openwifi.conf` already suppresses 11b rates (`supported_rates` and `basic_rates`).
 - **On a commercial client:** Unmodified `wpa_supplicant` cannot suppress 11b rates in 2.4 GHz. Build the patched version openwifi provides, on the client machine:
 
     ```bash

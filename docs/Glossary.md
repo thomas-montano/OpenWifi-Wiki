@@ -22,7 +22,7 @@ ADI
 :   Analog Devices, Inc. Vendor of the AD9361 and of the [HDL reference design](https://github.com/analogdevicesinc/hdl) that openwifi's FPGA design is built on top of.
 
 AGC
-:   Automatic Gain Control. The AD9361 circuit that adjusts receive gain to keep the signal in range. openwifi can capture the AGC gain/lock state per sample during [IQ capture](Research-Features.md#iq-capture).
+:   Automatic Gain Control. The AD9361 circuit that adjusts receive gain to keep the signal in range. openwifi can capture the AGC gain and lock state per sample during [IQ capture](Research-Features.md#iq-capture).
 
 AIFS
 :   Arbitration Interframe Space: the per-access-category idle time a station waits before backoff in the QoS (EDCA) variant of CSMA/CA. Set per TX queue by Linux through the `conf_tx` callback. See [Architecture](Architecture.md#how-the-driver-talks-to-linux-through-the-mac80211-api).
@@ -64,10 +64,10 @@ DCF
 :   Distributed Coordination Function: the standard's name for the CSMA/CA-based channel-access method. Implemented in `csma_ca.v` inside `xpu`.
 
 DCXO
-:   Digitally controlled crystal oscillator: the AD9361's tunable reference crystal. A board overlay sets its coarse/fine tuning (`adi,dcxo-coarse-and-fine-tune`) to trim the frequency. See [Boot, Kernel & Device Tree](Boot-Kernel-Device-Tree.md#what-a-board-overlay-adds).
+:   Digitally controlled crystal oscillator: the AD9361's tunable reference crystal. A board overlay sets its coarse and fine tuning (`adi,dcxo-coarse-and-fine-tune`) to trim the frequency. See [Boot, Kernel & Device Tree](Boot-Kernel-Device-Tree.md#what-a-board-overlay-adds).
 
 Device tree (DTB / DTS / DTSO)
-:   The data structure that describes to Linux what hardware is present and at which addresses/interrupts. openwifi builds a board's `devicetree.dtb` by layering overlays (`.dtso`) onto a stock board tree. Porting a board is largely a device-tree exercise.
+:   The data structure that describes to Linux what hardware is present and at which addresses and interrupts. openwifi builds a board's `devicetree.dtb` by layering overlays (`.dtso`) onto a stock board tree. Porting a board is largely a device-tree exercise.
 
 DIFS
 :   DCF Interframe Space: the idle time a station waits before starting contention. One of the CSMA timing parameters `xpu` implements (and that can be disabled for experiments).
@@ -85,10 +85,10 @@ EVM
 :   Error Vector Magnitude: a measure of modulation accuracy (lower is better). The lowest EVM openwifi reaches is roughly −38 dB.
 
 FCS
-:   Frame Check Sequence: the CRC appended to an 802.11 frame. The FPGA reports FCS pass/fail per received packet, and monitor mode passes even bad-FCS frames up.
+:   Frame Check Sequence: the CRC appended to an 802.11 frame. The FPGA reports FCS pass or fail per received packet, and monitor mode passes even bad-FCS frames up.
 
 FDD
-:   Frequency Division Duplex. openwifi drives the AD9361 in FDD mode but with identical TX and RX frequencies, gating the TX chain on/off around each packet to avoid self-interference.
+:   Frequency Division Duplex. openwifi drives the AD9361 in FDD mode but with identical TX and RX frequencies, gating the TX chain on and off around each packet to avoid self-interference.
 
 FEC
 :   Forward Error Correction: the convolutional coding (with puncturing) used by 802.11 OFDM, decoded on receive by a Viterbi decoder.
@@ -118,7 +118,7 @@ Full duplex
 :   Here, the ability to receive while transmitting. openwifi's receiver can hear its own transmission, which enables the [CSI radar](Research-Features.md#csi-radar-full-duplex-self-sensing) and [loopback](Research-Features.md#self-loopback-testing) features.
 
 GEM
-:   Gigabit Ethernet MAC: the Zynq PS-side Ethernet controller. Some boards (ANTSDR-E200 / E310 v2) move Ethernet to the PL side instead, to free the processor at high sample rates. See [Supported Boards](Supported-Boards.md#antsdr-e200-microphase).
+:   Gigabit Ethernet MAC: the Zynq PS-side Ethernet controller. Some boards (ANTSDR-E200 and E310 v2) move Ethernet to the PL side instead, to free the processor at high sample rates. See [Supported Boards](Supported-Boards.md#antsdr-e200-microphase).
 
 Guard interval (GI)
 :   The cyclic-prefix gap between OFDM symbols that absorbs multipath. 802.11n adds a **short GI** (400 ns vs 800 ns) for higher throughput, and openwifi supports it.
@@ -142,7 +142,7 @@ ILA
 :   Integrated Logic Analyzer: a Xilinx debug core inserted into the FPGA to observe internal signals in real time. openwifi can build with ILA cores enabled. See [FPGA Development](FPGA-Development.md#debugging-on-hardware).
 
 IQ samples
-:   In-phase/Quadrature samples: the complex representation of a baseband signal. openwifi can capture raw IQ via the side channel.
+:   In-phase and quadrature samples: the complex representation of a baseband signal. openwifi can capture raw IQ via the side channel.
 
 Kuiper (ADI Kuiper)
 :   Analog Devices' Linux distribution for its SDR platforms, similar to Debian or Ubuntu. It is the classic openwifi runtime environment. OpenWrt is another option. See [Building SD Images](Building-SD-Images.md).
@@ -202,7 +202,7 @@ PMUFW
 :   Platform Management Unit Firmware: a ZynqMP-specific boot component (ZCU102) built alongside the FSBL and ATF.
 
 PPS
-:   Pulse Per Second: a once-a-second timing signal (typically from GPS) for precise clock alignment. Boards like the E310 v2 accept an external 10 MHz / PPS reference. See [Supported Boards](Supported-Boards.md#antsdr-e310-v2-microphase).
+:   Pulse Per Second: a once-a-second timing signal (typically from GPS) for precise clock alignment. Boards like the E310 v2 accept an external 10 MHz reference and a PPS signal. See [Supported Boards](Supported-Boards.md#antsdr-e310-v2-microphase).
 
 Preamble
 :   The known symbols at the start of an 802.11 packet used for detection, synchronization, and channel estimation (the **STF** and **LTF** training fields).
@@ -217,7 +217,7 @@ RU (Resource Unit)
 :   A group of OFDMA subcarriers (26, 52, 106, or 242 tones in a 20 MHz channel) assigned to one station, so several stations can share a single 802.11ax transmission. Not in the open-source release. See [Wi-Fi 4 & Wi-Fi 6 Features](Wi-Fi-4-and-Wi-Fi-6.md#a-short-80211-primer).
 
 SDR
-:   Software-Defined Radio: a radio whose signal processing is done in software/logic rather than fixed hardware. openwifi is a full-stack Wi-Fi design on SDR hardware.
+:   Software-Defined Radio: a radio whose signal processing is done in software or programmable logic rather than fixed hardware. openwifi is a full-stack Wi-Fi design on SDR hardware.
 
 sdr0
 :   The network-interface name the openwifi driver creates for the board's Wi-Fi. Standard Linux tools (`iw`, `tcpdump`, `hostapd`, `wpa_supplicant`) all operate on `sdr0`. See [Operating Modes](Operating-Modes.md).
@@ -229,7 +229,7 @@ SIFS
 :   Short Interframe Space: the brief gap before an ACK, 10 µs in 2.4 GHz (802.11g) and 16 µs in 5 GHz (802.11a). Meeting SIFS timing is why the low MAC has to be in hardware.
 
 SoC
-:   System on Chip. openwifi runs on Xilinx Zynq / Zynq UltraScale+ SoCs, which combine ARM cores (PS) with FPGA fabric (PL).
+:   System on Chip. openwifi runs on Xilinx Zynq and Zynq UltraScale+ SoCs, which combine ARM cores (PS) with FPGA fabric (PL).
 
 SODIMM
 :   Small Outline DIMM: the pluggable DRAM module used on some boards (for example the ZCU102). Certain modules fail with the U-Boot SPL DDR bring-up. See [Troubleshooting](Troubleshooting.md#no-uart-output-on-zcu102-under-openwrt).
@@ -250,7 +250,7 @@ STA
 :   Station: the 802.11 standard's term for any device on the link. A client and an access point are both STAs, but "STA" is often used specifically for the non-AP client. openwifi runs as either, over `sdr0`. See [Operating Modes](Operating-Modes.md).
 
 sysfs
-:   The Linux virtual filesystem exposing kernel/driver variables as files. openwifi exposes its statistics and some controls through sysfs. See [sdrctl](sdrctl-and-Runtime-Control.md#statistics-via-sysfs).
+:   The Linux virtual filesystem exposing kernel and driver variables as files. openwifi exposes its statistics and some controls through sysfs. See [sdrctl](sdrctl-and-Runtime-Control.md#statistics-via-sysfs).
 
 TSF
 :   Timing Synchronization Function: the 802.11 64-bit hardware timer. openwifi timestamps every received packet and every captured sample with the TSF, so CSI and IQ captures line up with specific packets.
@@ -289,4 +289,4 @@ wpa_supplicant
 :   openwifi's real-time MAC core: CSMA/CA, TSF timer, hardware ACK generation and reception, packet filtering, RSSI and CCA, and TX-queue gating. See [FPGA IP Cores](FPGA-IP-Cores.md#xpu-the-real-time-mac).
 
 Zynq / Zynq UltraScale+ (MPSoC)
-:   Xilinx SoC families. **Zynq-7000** is 32-bit (most openwifi boards). **Zynq UltraScale+ / MPSoC** is 64-bit (ZCU102), with a different boot chain.
+:   Xilinx SoC families. **Zynq-7000** is 32-bit (most openwifi boards). **Zynq UltraScale+ MPSoC** is 64-bit (ZCU102), with a different boot chain.

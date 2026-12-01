@@ -179,7 +179,7 @@ You will see live IQ, AGC gain + lock status, and uncalibrated RSSI, with the ti
 A 64-bit TSF **timestamp** records when the trigger fired. Each 64-bit sample contains:
 
 - two 16-bit words of **IQ** from the active antenna
-- one 16-bit word of **AD9361 AGC gain** (bit7 = lock status, bits6-0 = gain)
+- one 16-bit word of **AD9361 AGC gain** (bit 7 = lock status, bits [6:0] = gain)
 - one 16-bit word of **uncalibrated RSSI** (half-dB)
 
 ![IQ information format](assets/img/iq-information-format.jpg)
@@ -211,7 +211,7 @@ For free-run, use `wh8d0` **and** `wh5d1` together. The [full trigger reference]
 ### Frequency-offset check and SNR
 
 - `iq_capture_freq_offset.py` prints FPGA-estimated vs. Python-computed frequency offset. If they diverge, override the FPGA estimate with `receiver_phase_offset_override.sh`. (Change `LUT_SIZE` in the script when testing 802.11ax.) The example in the [IQ app note](https://github.com/open-sdr/openwifi/blob/master/doc/app_notes/iq.md) uses `iq_len_init=1500` on a clean channel. It triggers on either an addr1 and addr2 match (trigger 25) or "long preamble detected" (trigger 8).
-- `show_iq_snr.m` computes SNR from a captured `.mat` file: run `show_iq_snr(mat_file)` to eyeball the RSSI mid-point, then `show_iq_snr(mat_file, middle_value)` to get the number. Do this with a single clean signal source (for example cable test) for meaningful results.
+- `show_iq_snr.m` computes SNR from a captured `.mat` file. Run `show_iq_snr(mat_file)` to read the RSSI mid-point from the plot, then `show_iq_snr(mat_file, middle_value)` to get the number. Do this with a single clean signal source (for example cable test) for meaningful results.
 
 ### Dual-antenna IQ (collision capture)
 
@@ -280,9 +280,9 @@ Per-packet TX and RX counters are on the [sdrctl page](sdrctl-and-Runtime-Contro
 
 Two additional counter sources live in the FPGA:
 
-**openofdm_rx watchdog counters**: the `signal_watchdog` inside `openofdm_rx` detects abnormal signals early so the receiver does not spend time decoding them. Select an event with `sdrctl dev sdr0 set reg rx 17 <type>`. The types are 0 (phase offset too big), 1 (too many small equalizer outputs), 2 (DC or slow sine detected), 3 (packet too short), and 4 (packet too long). Read the count with `get reg rx 30`, and clear it by writing any value to register 30.
+**openofdm_rx watchdog counters:** The `signal_watchdog` inside `openofdm_rx` detects abnormal signals early so the receiver does not spend time decoding them. Select an event with `sdrctl dev sdr0 set reg rx 17 <type>`. The types are 0 (phase offset too big), 1 (too many small equalizer outputs), 2 (DC or slow sine detected), 3 (packet too short), and 4 (packet too long). Read the count with `get reg rx 30`, and clear it by writing any value to register 30.
 
-**Side-channel PHY RX and TX counters**: after `insmod side_ch.ko`, registers 26 to 31 count paired events. Each register has two selectable sources, chosen by bits in register 19. Examples are short or long preamble detected, `phy_tx_start` and `phy_tx_done`, header-valid strobes, and RSSI above threshold. Others are AGC lock or gain change, and "data packet addressed to the board with good FCS." Set the addr2 target in register 7 and the RSSI-event threshold in register 9. Read a counter with `rhX`, and reset one by writing any value to registers 26 to 31. The exact event→register mapping is in the [FPGA counter note](https://github.com/open-sdr/openwifi/blob/master/doc/app_notes/perf_counter.md).
+**Side-channel PHY RX and TX counters:** After `insmod side_ch.ko`, registers 26 to 31 count paired events. Each register has two selectable sources, chosen by bits in register 19. Examples are short or long preamble detected, `phy_tx_start` and `phy_tx_done`, header-valid strobes, and RSSI above threshold. Others are AGC lock or gain change, and "data packet addressed to the board with good FCS." Set the addr2 target in register 7 and the RSSI-event threshold in register 9. Read a counter with `rhX`, and reset one by writing any value to registers 26 to 31. The exact event→register mapping is in the [FPGA counter note](https://github.com/open-sdr/openwifi/blob/master/doc/app_notes/perf_counter.md).
 
 ### High-rate register logging (`fast_reg_log`)
 

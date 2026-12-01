@@ -4,7 +4,7 @@ description: 'What the openwifi Linux driver must provide to mac80211 and to the
 
 # The Driver Contract
 
-This page lists what Linux and the rest of the openwifi stack expect from the openwifi driver. [The Linux Driver](Driver-Architecture.md) explains how the driver works. Read this page before you change the driver, and check your change against it afterwards. Each section names a rule, the code in [`driver/sdr.c`](https://github.com/open-sdr/openwifi/blob/master/driver/sdr.c) that follows it, and what goes wrong when the driver breaks it. The page also points out where the current driver does not follow a rule.
+This page lists what Linux and the rest of the openwifi stack expect from the openwifi driver. [The Linux Driver](Driver-Architecture.md) explains how the driver works. Read this page before you change the driver, and check your change against it afterward. Each section names a rule, the code in [`driver/sdr.c`](https://github.com/open-sdr/openwifi/blob/master/driver/sdr.c) that follows it, and what goes wrong when the driver breaks it. The page also points out where the current driver does not follow a rule.
 
 A broken rule rarely crashes the kernel. Instead, it shows up as a client that disconnects after a minute, a rate that never climbs, or an `iw` command that reports success and changes nothing. The symptom usually appears far from the change that caused it.
 
@@ -55,11 +55,11 @@ openwifi is a SoftMAC driver. `mac80211` runs the 802.11 management state machin
 
 `REPORTS_TX_ACK_STATUS` turns the ACK bit of each TX status into an input for connection management. In Linux 6.12, `mac80211` relies on it in these places:
 
-- **Connection monitoring in station mode.** To check that the AP is still there, `mac80211` sends a null data frame and waits for its ACK status. Without the flag it would send a probe request instead. If no ACK is reported, the station concludes that the AP is gone and disconnects.
-- **Authentication and association in station mode.** `mac80211` times its authentication and association retries from the TX status of each request.
-- **Association in AP mode.** `mac80211` passes the TX status of each association response to `hostapd`. If the client did not acknowledge the response, `hostapd` removes the client from the driver. Current `hostapd` can still complete the association later, if the client sends a data frame.
-- **Lost clients in AP mode.** For each client, `mac80211` counts frames that were not acknowledged. After 50 lost frames in a row and no ACK for one second, it sends a packet-loss event to user space. `hostapd` disconnects the client on that event when `disassoc_low_ack=1` is set in its configuration.
-- **Rate control.** `minstrel_ht` reads the ACK bit and the attempt count of every frame to choose the next rate.
+- **Connection monitoring in station mode:** To check that the AP is still there, `mac80211` sends a null data frame and waits for its ACK status. Without the flag it would send a probe request instead. If no ACK is reported, the station concludes that the AP is gone and disconnects.
+- **Authentication and association in station mode:** `mac80211` times its authentication and association retries from the TX status of each request.
+- **Association in AP mode:** `mac80211` passes the TX status of each association response to `hostapd`. If the client did not acknowledge the response, `hostapd` removes the client from the driver. Current `hostapd` can still complete the association later, if the client sends a data frame.
+- **Lost clients in AP mode:** For each client, `mac80211` counts frames that were not acknowledged. After 50 lost frames in a row and no ACK for one second, it sends a packet-loss event to user space. `hostapd` disconnects the client on that event when `disassoc_low_ack=1` is set in its configuration.
+- **Rate control:** `minstrel_ht` reads the ACK bit and the attempt count of every frame to choose the next rate.
 
 The code in the TX interrupt that computes `tx_fail` is therefore part of the contract. Frames the driver drops before they reach the air are also reported as not acknowledged (see [Transmit](#transmit)), so they count toward the loss limit too.
 
@@ -123,13 +123,13 @@ openwifi calls `ieee80211_start_tx_ba_cb_irqsafe()` and `ieee80211_stop_tx_ba_cb
 
 Several requests succeed from the point of view of Linux but change nothing in the hardware. Check this list before you debug a setting that seems to have no effect.
 
-- **TX power.** `iw dev sdr0 set txpower` reaches the driver through `bss_info_changed` and `config`, and neither changes the AD9361. Set the attenuation with `sdrctl` instead (see [TX power and attenuation](sdrctl-and-Runtime-Control.md#tx-power-and-attenuation)).
-- **RTS threshold.** `set_rts_threshold` returns success and does nothing. When `mac80211` asks for RTS/CTS on a frame, `openwifi_tx()` prints a warning and sends the frame without it. CTS-to-self protection does work.
-- **AIFS and TXOP.** `conf_tx` uses only CWmin and CWmax. When the `cw_max_min_cfg` sysfs value is not zero, it replaces the values from `mac80211` for all four queues.
-- **Other `config` changes.** `config` acts only on channel changes. Changes to power save, retry limits, and the other `IEEE80211_CONF_CHANGE_*` bits are ignored. The per-frame retry limit from `mac80211` still applies, through `rates[0].count`.
-- **Some `bss_info_changed` changes.** Basic rates, ERP CTS protection, and the beacon interval are only printed. ERP protection still works, because `mac80211` also sets `IEEE80211_TX_RC_USE_CTS_PROTECT` on each frame that needs it. A new beacon interval also takes effect, because the beacon work item reads `beacon_int` on every run.
-- **RX aggregation sessions.** `ampdu_action` accepts `IEEE80211_AMPDU_RX_START` and `IEEE80211_AMPDU_RX_STOP` without doing anything. The receiver handles A-MPDUs without per-session state.
-- **TX aggregation size.** `IEEE80211_AMPDU_TX_OPERATIONAL` programs a buffer size of 4, whatever `buf_size` the peer agreed to. `mac80211` forbids aggregates with more subframes than `buf_size`, so a peer that agrees to fewer than 4 receives larger aggregates than it allowed.
+- **TX power:** `iw dev sdr0 set txpower` reaches the driver through `bss_info_changed` and `config`, and neither changes the AD9361. Set the attenuation with `sdrctl` instead (see [TX power and attenuation](sdrctl-and-Runtime-Control.md#tx-power-and-attenuation)).
+- **RTS threshold:** `set_rts_threshold` returns success and does nothing. When `mac80211` asks for RTS/CTS on a frame, `openwifi_tx()` prints a warning and sends the frame without it. CTS-to-self protection does work.
+- **AIFS and TXOP:** `conf_tx` uses only CWmin and CWmax. When the `cw_max_min_cfg` sysfs value is not zero, it replaces the values from `mac80211` for all four queues.
+- **Other `config` changes:** `config` acts only on channel changes. Changes to power save, retry limits, and the other `IEEE80211_CONF_CHANGE_*` bits are ignored. The per-frame retry limit from `mac80211` still applies, through `rates[0].count`.
+- **Some `bss_info_changed` changes:** Basic rates, ERP CTS protection, and the beacon interval are only printed. ERP protection still works, because `mac80211` also sets `IEEE80211_TX_RC_USE_CTS_PROTECT` on each frame that needs it. A new beacon interval also takes effect, because the beacon work item reads `beacon_int` on every run.
+- **RX aggregation sessions:** `ampdu_action` accepts `IEEE80211_AMPDU_RX_START` and `IEEE80211_AMPDU_RX_STOP` without doing anything. The receiver handles A-MPDUs without per-session state.
+- **TX aggregation size:** `IEEE80211_AMPDU_TX_OPERATIONAL` programs a buffer size of 4, whatever `buf_size` the peer agreed to. `mac80211` forbids aggregates with more subframes than `buf_size`, so a peer that agrees to fewer than 4 receives larger aggregates than it allowed.
 
 ## Frame ownership
 
@@ -143,7 +143,7 @@ Several requests succeed from the point of view of Linux but change nothing in t
     The padding and headroom code replaces the `skb` with `skb_copy_expand()` and `skb_realloc_headroom()`. When you replace an `skb`, free the old one, report the new one, and update every pointer into the old data.
 
     !!! warning "The A-MPDU padding code uses freed memory"
-        The A-MPDU padding code does not update every pointer after it replaces the `skb`. It takes `dma_buf` from the old `skb` before the copy and keeps using it afterwards, so the MPDU CRC is written to freed memory and the DMA transfer reads from it.
+        The A-MPDU padding code does not update every pointer after it replaces the `skb`. It takes `dma_buf` from the old `skb` before the copy and keeps using it afterward, so the MPDU CRC is written to freed memory and the DMA transfer reads from it.
 
 3. **Use one status function:** `mac80211` does not allow `ieee80211_tx_status_irqsafe()`, `ieee80211_tx_status_skb()`, and `ieee80211_tx_status_ni()` to be mixed on one device. openwifi uses only the `_irqsafe` form.
 4. **Fill the status the same way every time:** Before you call `ieee80211_tx_status_irqsafe()`:
@@ -163,7 +163,7 @@ The work item lives in the interface's private data, so it must stop before the 
 
 ### Receive
 
-`openwifi_rx_interrupt()` builds one `struct ieee80211_rx_status` per frame and passes the frame to `ieee80211_rx_irqsafe()`. Like the TX status functions, the RX functions must not be mixed: use only the `_irqsafe` form. The `skb` is allocated with `dev_alloc_skb()`, which is safe in the interrupt handler.
+`openwifi_rx_interrupt()` builds one `struct ieee80211_rx_status` per frame and passes the frame to `ieee80211_rx_irqsafe()`. Like the TX status functions, the RX functions must not be mixed on one device. Use only the `_irqsafe` form. The `skb` is allocated with `dev_alloc_skb()`, which is safe in the interrupt handler.
 
 | Field | Set from | Notes |
 |---|---|---|
@@ -201,15 +201,15 @@ If you add a type to `interface_modes`, add it to the `switch` in `openwifi_add_
 
 The driver and the FPGA share several layouts that no compiler checks. They ship as a matched set (see [Versions this wiki targets](Repositories.md#versions-this-wiki-targets)), so a change on one side needs the same change on the other.
 
-- **Register addresses.** `driver/hw_def.h` gives each register as a word offset that must match a `slv_regN` in the core's `*_s_axi.v`. See [Where the registers are defined](Driver-Architecture.md#where-the-registers-are-defined).
-- **Per-frame TX words.** `openwifi_tx()` packs these words and writes them to `tx_intf` before each DMA transfer:
+- **Register addresses:** `driver/hw_def.h` gives each register as a word offset that must match a `slv_regN` in the core's `*_s_axi.v`. See [Where the registers are defined](Driver-Architecture.md#where-the-registers-are-defined).
+- **Per-frame TX words:** `openwifi_tx()` packs these words and writes them to `tx_intf` before each DMA transfer:
 
     ```c
     phy_hdr_config = ( ht_aggr_start<<20 | rate_hw_value<<16 | use_ht_rate<<15 | use_short_gi<<14 | use_ht_aggr<<13 | len_psdu );
     tx_config = ( prio<<26 | ring->bd_wr_idx<<20 | queue_idx<<18 | retry_limit_hw_value<<14 | pkt_need_ack<<13 | num_dma_symbol );
     ```
 
-- **TX status words.** `openwifi_tx_interrupt()` decodes `TX_INTF_REG_PKT_INFO1` to `TX_INTF_REG_PKT_INFO4`. The FPGA returns the descriptor index and the Linux priority that it received in `tx_config`, and the driver uses them to find each frame's `skb`. For a frame that is not aggregated, bit 0 of the block ACK bitmap is the ACK result. `num_slot_random` and `cw` describe the backoff the FPGA used, and the driver only prints them.
+- **TX status words:** `openwifi_tx_interrupt()` decodes `TX_INTF_REG_PKT_INFO1` to `TX_INTF_REG_PKT_INFO4`. The FPGA returns the descriptor index and the Linux priority that it received in `tx_config`, and the driver uses them to find each frame's `skb`. For a frame that is not aggregated, bit 0 of the block ACK bitmap is the ACK result. `num_slot_random` and `cw` describe the backoff the FPGA used, and the driver only prints them.
 
     ```c
     nof_retx        = (reg_val1&0xF);
@@ -223,8 +223,8 @@ The driver and the FPGA share several layouts that no compiler checks. They ship
     // PKT_INFO3 and PKT_INFO4 hold the 64-bit block ACK bitmap
     ```
 
-- **Descriptor count.** `NUM_TX_BD` (64) must match the FIFO depth in `tx_bit_intf.v`. `openwifi_tx_interrupt()` also writes 64 as a literal number when it computes `bd_rd_idx`, so change that line together with `NUM_TX_BD`.
-- **RX buffer slots.** Each slot starts with the 16-byte header described in [The receive path inside the driver](Driver-Architecture.md#the-receive-path-inside-the-driver). After processing a slot, the driver writes 0 to the 16-bit field at offset 10, which `rx_intf` sets to mark a new packet. The handler finds new packets by that field, so the write is part of the handshake with `rx_intf`.
+- **Descriptor count:** `NUM_TX_BD` (64) must match the FIFO depth in `tx_bit_intf.v`. `openwifi_tx_interrupt()` also writes 64 as a literal number when it computes `bd_rd_idx`, so change that line together with `NUM_TX_BD`.
+- **RX buffer slots:** Each slot starts with the 16-byte header described in [The receive path inside the driver](Driver-Architecture.md#the-receive-path-inside-the-driver). After processing a slot, the driver writes 0 to the 16-bit field at offset 10, which `rx_intf` sets to mark a new packet. The handler finds new packets by that field, so the write is part of the handshake with `rx_intf`.
 
 ### User space
 
@@ -257,8 +257,8 @@ The DMA channels and interrupts are claimed in `start`, not at probe. A wrong na
 
 The `mac80211` driver interface changes between kernel versions. A driver written for an older kernel fails in one of two ways:
 
-- **A required callback is missing.** `ieee80211_alloc_hw()` prints a kernel warning and returns `NULL`. `sdr.ko` loads, but the probe fails and `sdr0` never appears.
-- **A callback signature changed.** The build fails, or it prints an incompatible pointer type warning. Treat that warning as an error, because the kernel calls the function with the new arguments.
+- **A required callback is missing:** `ieee80211_alloc_hw()` prints a kernel warning and returns `NULL`. `sdr.ko` loads, but the probe fails and `sdr0` never appears.
+- **A callback signature changed:** The build fails, or it prints an incompatible pointer type warning. Treat that warning as an error, because the kernel calls the function with the new arguments.
 
 Upstream openwifi already follows the Linux 6.12 interface:
 

@@ -377,7 +377,7 @@ Write down the kernel release string it produced, because everything below depen
 cat ../adi-linux-64/include/config/kernel.release   # 64-bit, use ../adi-linux/... for 32-bit
 ```
 
-If that string is the same as the `uname -r` the board reports today, this is a config or patch change only and step 6 below becomes a no-op. If it differs, the board is getting a new kernel version and step 6 matters.
+If that string is the same as the `uname -r` the board reports today, this is a config or patch change only and step 6 below changes nothing. If it differs, the board is getting a new kernel version and step 6 matters.
 
 **2. Rebuild the driver against that same kernel.**
 
@@ -486,7 +486,7 @@ dmesg | grep -i -E 'sdr|ad9361|openwifi'
 
 ### The same update by hand, without the scripts
 
-Steps 3 to 7 above are only file copies and a symlink. Once steps 1 and 2 are done (build the kernel, rebuild the driver against it), you can do them by hand. This helps when your board is not at the hard-coded `192.168.10.122`, when you only need part of the update, or when you want to see which files are touched. Everything below is what `transfer_kernel_image_module_to_board.sh`, `transfer_driver_userspace_to_board.sh`, `populate_kernel_image_module_reboot.sh` and `populate_driver_userspace.sh` do with the tar step dropped and the paths spelled out.
+Steps 3 to 7 above are only file copies and a symlink. Once steps 1 and 2 are done (build the kernel, rebuild the driver against it), you can do them by hand. This helps when your board is not at the hard-coded `192.168.10.122`, when you only need part of the update, or when you want to see which files are touched. Everything below is what `transfer_kernel_image_module_to_board.sh`, `transfer_driver_userspace_to_board.sh`, `populate_kernel_image_module_reboot.sh`, and `populate_driver_userspace.sh` do with the tar step dropped and the paths spelled out.
 
 **On the PC: pick the arch-dependent names.**
 
@@ -660,7 +660,7 @@ construct_device_tree.sh $BOARD_NAME $ARCH   # ARCH = 32 or 64
 
 Three ingredients go in:
 
-1. **The stock board device tree:** The ordinary ADI or Xilinx `.dts` for the board (for example `zynq-zed.dts`, `zynqmp-zcu102-rev1.1.dts`). This describes the ARM SoC, DDR, Ethernet, UART, SD, etc. (everything *except* openwifi).
+1. **The stock board device tree:** The ordinary ADI or Xilinx `.dts` for the board (for example `zynq-zed.dts`, `zynqmp-zcu102-rev1.1.dts`). This describes the ARM SoC, DDR, Ethernet, UART, SD, and the other on-board peripherals (everything *except* openwifi).
 2. **`openwifi_32_ad9361.dtso` and `openwifi_64_ad9361.dtso`:** The **architecture-wide** openwifi overlay. It adds the openwifi FPGA IP blocks and the AD9361 binding, and is shared by *all* boards of that architecture.
 3. **`overlays/<board_name>.dtso`:** The **board-specific** overlay. It sets the AD9361 reference-clock frequency, the board LEDs and GPIO, and any other settings unique to the board.
 

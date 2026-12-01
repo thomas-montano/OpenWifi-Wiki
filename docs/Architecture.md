@@ -299,7 +299,7 @@ openwifi supports **A-MPDU aggregation experimentally** (`./wgd.sh 1`, which set
 | sdrctl ↔ driver glue | `openwifi/driver/sdrctl_intf.c` |
 | sysfs interface | `openwifi/driver/sysfs_intf.c` |
 | `sdrctl` tool source | `openwifi/user_space/sdrctl_src/` |
-| Helper scripts & demos | `openwifi/user_space/` |
+| Helper scripts and demos | `openwifi/user_space/` |
 | FPGA IP cores | `openwifi-hw/ip/{openofdm_tx,openofdm_rx,tx_intf,rx_intf,xpu,side_ch}/` |
 | Board-level FPGA projects | `openwifi-hw/boards/<board_name>/` |
 

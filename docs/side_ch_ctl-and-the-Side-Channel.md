@@ -197,25 +197,25 @@ These are the `side_ch` core's `slv_regN` in `side_ch.v`. Several registers **me
 
 | reg | Mode | Meaning |
 |---|---|---|
-| 0 | both | Reset, per bit, write 1 to hold: bit0 the DMA-to-PS stream, bit2 the capture FSM. (bit1 is an unused reset of the AXI-Stream slave interface (S-AXIS).) |
-| 1 | both | Config. bits1-0 start mode: **1 = normal** (transfer starts when reg 2 is written), 0 = S-AXIS loopback, 2 = external trigger, 3 = off. bit4 endless mode. bit12 FC match, bit13 addr1 match, bit14 addr2 match. |
+| 0 | both | Reset, per bit, write 1 to hold: bit 0 the DMA-to-PS stream, bit 2 the capture FSM. (bit 1 is an unused reset of the AXI-Stream slave interface (S-AXIS).) |
+| 1 | both | Config. bits [1:0] start mode: **1 = normal** (transfer starts when reg 2 is written), 0 = S-AXIS loopback, 2 = external trigger, 3 = off. bit 4 endless mode. bit 12 FC match, bit 13 addr1 match, bit 14 addr2 match. |
 | 2 | both | Symbol count for the next DMA transfer. **Writing it starts the transfer**, which is what "start mode 1" means. `side_ch.ko` writes it on every `g` poll, so you never touch it. |
-| 3 | IQ | bit0 enables IQ capture. bits5-4 pick what each sample carries: `0` = antenna 0 IQ + AGC gain + status, `1` = antenna 0 **and** antenna 1 IQ (dual-antenna capture), `2` = antenna 0 IQ + AGC gain + a status word with `tx_control_state` and Frame Control instead. |
-| 4 | CSI | bits3-0 `num_eq` (0–8). Set via `num_eq_init`, not here. |
-| 4 | IQ | bit4 drops the "packet needs ACK" requirement from the TX triggers (for trigger 3 it adds the requirement instead, see [the trigger notes](#trigger-reference-register-8)). bits2-0 are a PPDU-format target reserved for 11ax and unused today. |
-| 5 | CSI | bits15-0 the Frame Control match target. |
-| 5 | IQ | bit0 free-run. bits2-1 IQ source: **0 = received IQ** (AD9361), 1 = `openofdm_tx` output, 2 or 3 = `tx_intf` output. bits7-4 `tx_control_state` target. bits9-8 phy_type target (0 legacy, 1 HT, 2 HE). |
+| 3 | IQ | bit 0 enables IQ capture. bits [5:4] pick what each sample carries: `0` = antenna 0 IQ + AGC gain + status, `1` = antenna 0 **and** antenna 1 IQ (dual-antenna capture), `2` = antenna 0 IQ + AGC gain + a status word with `tx_control_state` and Frame Control instead. |
+| 4 | CSI | bits [3:0] `num_eq` (0–8). Set via `num_eq_init`, not here. |
+| 4 | IQ | bit 4 drops the "packet needs ACK" requirement from the TX triggers (for trigger 3 it adds the requirement instead, see [the trigger notes](#trigger-reference-register-8)). bits [2:0] are a PPDU-format target reserved for 11ax and unused today. |
+| 5 | CSI | bits [15:0] the Frame Control match target. |
+| 5 | IQ | bit 0 free-run. bits [2:1] IQ source: **0 = received IQ** (AD9361), 1 = `openofdm_tx` output, 2 or 3 = `tx_intf` output. bits [7:4] `tx_control_state` target. bits [9:8] phy_type target (0 legacy, 1 HT, 2 HE). |
 | 6 | both | addr1 (destination) match target: the **last 32 bits** of the MAC. |
 | 7 | both | addr2 (source) match target, last 32 bits. Also the addr2 target used by the event counters. |
-| 8 | IQ | bits4-0 trigger select, 0–31. See [the trigger table](#trigger-reference-register-8). |
-| 9 | IQ | bits15-0 threshold, doing double duty: RSSI in `rssi_half_db` (bits10-0, read as a signed value, so keep it ≤ 1023) for triggers 10/11 and the `rssi_above_th` counter, or antenna 1's in-phase amplitude for triggers 28–31. |
-| 10 | IQ | bits6-0 AGC gain threshold (0–127), for triggers 14/15. |
-| 11 | IQ | bits13-0 `pre_trigger_len`: how many samples before the trigger are kept. Max 8190, or 4094 on small-BRAM boards. |
-| 12 | IQ | bits13-0 `iq_len`. Set via `iq_len_init`, not here. |
+| 8 | IQ | bits [4:0] trigger select, 0–31. See [the trigger table](#trigger-reference-register-8). |
+| 9 | IQ | bits [15:0] threshold, doing double duty: RSSI in `rssi_half_db` (bits [10:0], read as a signed value, so keep it ≤ 1023) for triggers 10/11 and the `rssi_above_th` counter, or antenna 1's in-phase amplitude for triggers 28–31. |
+| 10 | IQ | bits [6:0] AGC gain threshold (0–127), for triggers 14/15. |
+| 11 | IQ | bits [13:0] `pre_trigger_len`: how many samples before the trigger are kept. Max 8190, or 4094 on small-BRAM boards. |
+| 12 | IQ | bits [13:0] `iq_len`. Set via `iq_len_init`, not here. |
 | 19 | both | Counter event-source select: bits 0, 4, 8, 12, 16, 20 choose the source for registers 26–31 respectively. |
 
 !!! note "Register 3 does not choose where the IQ comes from"
-    Its bit 0 switches the core between CSI and IQ mode, and bits 5-4 choose what gets packed into each 64-bit word (including whether antenna 1's samples ride along). The tap point (off the air, or your own transmit) is **register 5 bits 2-1**, and nothing in register 3 touches it. The [IQ app note](https://github.com/open-sdr/openwifi/blob/master/doc/app_notes/iq.md) annotates `wh3h01` with "configure the IQ data source." The command only works in the quick start because register 5 is already 0 (received IQ). Register 3 does not set the source.
+    Its bit 0 switches the core between CSI and IQ mode, and bits [5:4] choose what gets packed into each 64-bit word (including whether antenna 1's samples are included). The tap point (off the air, or your own transmit) is **register 5 bits [2:1]**, and nothing in register 3 touches it. The [IQ app note](https://github.com/open-sdr/openwifi/blob/master/doc/app_notes/iq.md) annotates `wh3h01` with "configure the IQ data source." The command only works in the quick start because register 5 is already 0 (received IQ). Register 3 does not set the source.
 
 ### Read-only
 
@@ -234,7 +234,7 @@ In IQ mode, register 8 picks the one condition that fires a capture. `./side_ch_
 
 | Y | Fires when |
 |---|---|
-| 0 | Decoding finishes with FCS pass or fail. With reg 5 bit0 set, it free-runs instead. |
+| 0 | Decoding finishes with FCS pass or fail. With reg 5 bit 0 set, it free-runs instead. |
 | 1 | Decoding finishes with FCS pass |
 | 2 | Decoding finishes with FCS fail |
 | 3 | The first IQ of a transmitted packet reaches the DAC, and it is not a retransmission |
@@ -250,7 +250,7 @@ In IQ mode, register 8 picks the one condition that fires a capture. `./side_ch_
 | 13 | AGC goes from unlock to lock |
 | 14 | AGC gain crosses above the reg 10 threshold |
 | 15 | AGC gain crosses below the reg 10 threshold |
-| 16 | `tx_control_state` changes to the reg 5 bits7-4 target |
+| 16 | `tx_control_state` changes to the reg 5 bits [7:4] target |
 | 17 | `phy_tx_done` |
 | 18 | TX baseband starts (rising edge of `tx_bb_is_ongoing`) |
 | 19 | TX baseband stops (falling edge of `tx_bb_is_ongoing`) |
@@ -270,8 +270,8 @@ In IQ mode, register 8 picks the one condition that fires a capture. `./side_ch_
 Before you rely on this table:
 
 - **Free-run is trigger 0 only:** `wh8d0` alone still waits for a decode. Pair it with `wh5d1` to stream continuously.
-- **Trigger 25 reinterprets the match bits:** Register 1's bits 13 and 14 still mean addr1 and addr2 match, but bit12 selects a **phy_type** match here rather than a Frame Control match.
-- **Reg 4 bit4 works the other way around for trigger 3:** For triggers 22, 23, 26, 27, and 31 the bit removes the needs-ACK requirement, as its name (`disable_tx_pkt_need_ack_check`) suggests. Trigger 3 defaults to firing on every transmission, and setting the bit adds the requirement, narrowing the capture to packets that expect an ACK.
+- **Trigger 25 reinterprets the match bits:** Register 1's bits 13 and 14 still mean addr1 and addr2 match, but bit 12 selects a **phy_type** match here rather than a Frame Control match.
+- **Reg 4 bit 4 works the other way around for trigger 3:** For triggers 22, 23, 26, 27, and 31 the bit removes the needs-ACK requirement, as its name (`disable_tx_pkt_need_ack_check`) suggests. Trigger 3 defaults to firing on every transmission, and setting the bit adds the requirement, narrowing the capture to packets that expect an ACK.
 - **Capturing your own signal off the air needs the receiver unmuted:** openwifi mutes the RX baseband during its own transmission, so a TX trigger with IQ source 0 (received IQ) records silence. Unmute it first: `./sdrctl dev sdr0 set reg xpu 1 1`.
 
 ## Event counters (registers 26–31)
@@ -280,12 +280,12 @@ Once `side_ch.ko` is loaded, the FPGA counts PHY RX and TX events in either capt
 
 | reg | reg 19 bit | Source when 0 | Source when 1 |
 |---|---|---|---|
-| 26 | bit0 | short preamble detected | `phy_tx_start` |
-| 27 | bit4 | long preamble detected | `phy_tx_done` |
-| 28 | bit8 | PHY header strobe | RSSI above threshold |
-| 29 | bit12 | PHY header **valid** | AGC gain change |
-| 30 | bit16 | data packet, decoded, addr2 matched | AGC lock |
-| 31 | bit20 | data packet, decoded **with good FCS**, addr2 matched | TX packet needs ACK |
+| 26 | bit 0 | short preamble detected | `phy_tx_start` |
+| 27 | bit 4 | long preamble detected | `phy_tx_done` |
+| 28 | bit 8 | PHY header strobe | RSSI above threshold |
+| 29 | bit 12 | PHY header **valid** | AGC gain change |
+| 30 | bit 16 | data packet, decoded, addr2 matched | AGC lock |
+| 31 | bit 20 | data packet, decoded **with good FCS**, addr2 matched | TX packet needs ACK |
 
 The counters are 16 bits wide and wrap silently, so clear the ones you use at the start of a measurement window.
 
@@ -337,4 +337,4 @@ This was found by reading the openwifi source, not by testing on a running board
 
     `dev_probe()` in `side_ch.c` writes register 3 only inside `if (iq_len_init > 0)`. Nothing else clears the AXI register file, since register 0's reset bits drive the capture FSM and not the registers. So IQ mode should persist across an `insmod` that omits `iq_len_init`, leaving the FPGA in IQ mode while the driver frames captures for CSI.
 
-    **To confirm:** run IQ mode, then `rmmod side_ch`, `insmod side_ch.ko`, and `rh3`. If bit 0 is still set, the bug is real and the CSI display should show garbage until you write `wh3d0` or reload the bitstream.
+    **To confirm:** Run IQ mode, then `rmmod side_ch`, `insmod side_ch.ko`, and `rh3`. If bit 0 is still set, the bug is real and the CSI display should show garbage until you write `wh3d0` or reload the bitstream.

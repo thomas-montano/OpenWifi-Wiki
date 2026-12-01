@@ -13,7 +13,7 @@ openwifi boots from an SD card running one of three base operating systems, and 
 !!! tip "You may not need to build anything"
     Prebuilt images exist for Kuiper and OpenWrt. If you only need a working board, flash a prebuilt image as in [Getting Started](Getting-Started.md) (Kuiper) or the [OpenWrt quick start](#openwrt-quick-start-prebuilt-image) below. Build from scratch when you need a custom kernel, a new board, or an image you control end to end.
 
-The builds below assume you understand the [boot chain and device tree](Boot-Kernel-Device-Tree.md). For the driver/dev loop see [Software Development Workflow](Software-Development-Workflow.md).
+The builds below assume you understand the [boot chain and device tree](Boot-Kernel-Device-Tree.md). For the driver development loop, see [Software Development Workflow](Software-Development-Workflow.md).
 
 ## Which one should you build?
 

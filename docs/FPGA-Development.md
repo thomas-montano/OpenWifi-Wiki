@@ -89,7 +89,7 @@ cd ip/<ip_name>
 ../create_vivado_proj.sh $XILINX_DIR <ip_name>.tcl
 ```
 
-Make your changes there, then re-integrate into the board design by re-running `../create_ip_repo.sh $XILINX_DIR` from the board directory. If a complex change breaks `create_ip_repo.sh`, read `create_ip_repo.sh` / `ip_repo_gen.tcl` and adjust them (for example to include newly added files).
+Make your changes there, then re-integrate into the board design by re-running `../create_ip_repo.sh $XILINX_DIR` from the board directory. If a complex change breaks `create_ip_repo.sh`, read `create_ip_repo.sh` and `ip_repo_gen.tcl` and adjust them (for example to include newly added files).
 
 ## Simulating an IP core
 
@@ -128,7 +128,7 @@ Pair these FPGA macros with the driver's conditional-compile arguments (see [Sof
 
 ## Changing the baseband clock
 
-The default baseband clock is 100 MHz, set by `NUM_CLK_PER_US` at the top of `boards/openwifi.tcl` in the openwifi-hw repo. Available options depend on the board: 240/100 MHz on ZCU102, 100/200 MHz on ZC706 and ADRV9361-Z7035, and 100 MHz elsewhere. Change the value and re-run `openwifi.tcl` to regenerate the project.
+The default baseband clock is 100 MHz, set by `NUM_CLK_PER_US` at the top of `boards/openwifi.tcl` in the openwifi-hw repo. Available options depend on the board: 240 or 100 MHz on ZCU102, 100 or 200 MHz on ZC706 and ADRV9361-Z7035, and 100 MHz elsewhere. Change the value and re-run `openwifi.tcl` to regenerate the project.
 
 ## Adapting the design for 10 MHz or 2 MHz channels
 
@@ -164,7 +164,7 @@ For 10 MHz vehicular use, a working narrow OFDM waveform still needs the appropr
 
 Two receiver modules, channel estimation (`ch_gain_cal`) and equalization (`equalizer`), are also available as C++ that Vitis HLS turns into Verilog, which can speed up algorithm development.
 
-**To build with the HLS receiver:** follow the bitstream build up to *before* generating `ip_repo`, then switch `openofdm_rx` to the HLS branch:
+**To build with the HLS receiver:** Follow the bitstream build up to *before* generating `ip_repo`, then switch `openofdm_rx` to the HLS branch:
 
 ```bash
 cd ip/openofdm_rx

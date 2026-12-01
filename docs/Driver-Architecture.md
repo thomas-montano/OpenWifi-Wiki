@@ -125,7 +125,7 @@ Each of these corresponds directly to a `slv_regN` in that core's `*_s_axi.v`, s
 
 ## Two channels to user space
 
-**1. `sdrctl`, through nl80211 testmode.** `sdrctl` sends an nl80211 testmode message that travels the standard `nl80211 → cfg80211 → mac80211` path into `openwifi_testmode_cmd()` in `sdrctl_intf.c`. It is better for issuing commands and for reading and writing registers.
+**1. `sdrctl`, through nl80211 testmode:** `sdrctl` sends an nl80211 testmode message that travels the standard `nl80211 → cfg80211 → mac80211` path into `openwifi_testmode_cmd()` in `sdrctl_intf.c`. It is better for issuing commands and for reading and writing registers.
 
 The register *category* is packed into the **upper 16 bits of the address**:
 
@@ -151,7 +151,7 @@ Categories 1 and 7 to 9 never reach the FPGA. They hold driver and RF software s
 
 So `sdrctl dev sdr0 set reg xpu 11 16` becomes an nl80211 testmode message, then `openwifi_testmode_cmd()`, then `xpu_api->reg_write`, then an AXI-Lite write to `slv_reg11` in `xpu_s_axi.v`.
 
-**2. sysfs, through `sysfs_intf.c`.** The driver exposes variables as virtual files, which suits statistics and scripting. `sysfs_intf.c` is large (around 1270 lines), and almost all of it is `DEVICE_ATTR` boilerplate that exposes counters. These include per-priority and per-queue TX totals, ACK successes and failures, and retransmission counts. There are also real-time MCS histograms for data and management frames, per-frame-type RX totals and failures, and AGC gain values. `stat_enable` gates collection, and `rx_target_sender_mac_addr` narrows statistics to one peer.
+**2. sysfs, through `sysfs_intf.c`:** The driver exposes variables as virtual files, which suits statistics and scripting. `sysfs_intf.c` is large (around 1270 lines), and almost all of it is `DEVICE_ATTR` boilerplate that exposes counters. These include per-priority and per-queue TX totals, ACK successes and failures, and retransmission counts. There are also real-time MCS histograms for data and management frames, per-frame-type RX totals and failures, and AGC gain values. `stat_enable` gates collection, and `rx_target_sender_mac_addr` narrows statistics to one peer.
 
 On the ZCU102 these files live under `/sys/devices/platform/fpga-axi@0/fpga-axi@0:sdr`. On other boards they are under `/sys/devices/soc0/fpga-axi@0/fpga-axi@0:sdr`. See [Research Features](Research-Features.md#counters-and-statistics).
 

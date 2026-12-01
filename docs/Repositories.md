@@ -30,9 +30,9 @@ The project has four repositories, each with its own job and toolchain.
   <rect x="10" y="58" width="214" height="240" rx="12" fill="currentColor" fill-opacity="0.03" stroke="#4f5bd5" stroke-opacity="0.45" stroke-width="1.4"/>
   <path d="M10,70 a12,12 0 0 1 12,-12 h190 a12,12 0 0 1 12,12 v28 h-214 z" fill="#4f5bd5"/>
   <text x="117" y="83" text-anchor="middle" font-size="14.5" font-weight="700" fill="#ffffff">openwifi</text>
-  <text x="26" y="126" fill="currentColor">Linux driver +</text>
+  <text x="26" y="126" fill="currentColor">Linux driver,</text>
   <text x="26" y="145" fill="currentColor">user-space tools,</text>
-  <text x="26" y="164" fill="currentColor">boot files &amp; docs</text>
+  <text x="26" y="164" fill="currentColor">boot files, and docs</text>
   <line x1="24" y1="262" x2="210" y2="262" stroke="currentColor" stroke-opacity="0.12"/>
   <text x="26" y="281" font-size="11" font-weight="600" fill="#4f5bd5">C · kernel · bash</text>
 
@@ -149,7 +149,7 @@ Both repos: `openwifi-hw/boards/<board_name>/` (Vivado project) and `openwifi/ke
 
 ## Repository directory maps
 
-**openwifi** (driver + software + docs):
+**openwifi** (driver, software, and docs):
 
 ```text
 openwifi/

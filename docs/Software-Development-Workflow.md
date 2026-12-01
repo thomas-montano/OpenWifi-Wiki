@@ -27,7 +27,7 @@ For the exact toolchain, kernel, and image versions these builds expect, see [Ve
 
 Find the row that matches what you changed and follow its link to the full instructions. The commands assume the usual setup: sources on your PC, the board reachable at `192.168.10.122` (the default address from [Getting Started](Getting-Started.md)), and the [environment variables](#environment-setup) set.
 
-| You changed | Rebuild & deploy | Take effect |
+| You changed | Rebuild and deploy | Take effect |
 | --- | --- | --- |
 | **Driver C code** (`driver/`, including `driver/side_ch/`) | On the PC: `cd driver && ./make_all.sh $XILINX_DIR $ARCH_BIT`, then `scp` the `.ko` files to the board's `openwifi/` directory | `./wgd.sh` on the board, no reboot needed ([details](#rebuilding-the-driver)) |
 | **`sdrctl` source** (`user_space/sdrctl_src/`) | `scp` the source to the board, then compile **on the board** with `make` | The new binary replaces `openwifi/sdrctl` immediately ([details](#rebuilding-sdrctl)) |
@@ -42,7 +42,7 @@ Find the row that matches what you changed and follow its link to the full instr
 
 The most common cycle is changing driver code and testing it on the board. Once set up, each round takes less than a minute.
 
-**One-time setup** (per PC / per kernel version):
+**One-time setup** (once per PC and per kernel version):
 
 1. Set the [environment variables](#environment-setup) and install the build packages.
 2. Prepare the kernel source the driver builds against: `cd openwifi/user_space && ./prepare_kernel.sh $XILINX_DIR $ARCH_BIT`.
@@ -53,8 +53,8 @@ The most common cycle is changing driver code and testing it on the board. Once 
 2. Compile: `cd openwifi/driver && ./make_all.sh $XILINX_DIR $ARCH_BIT` (add extra args for [conditional-compile macros](#conditional-compilation)).
 3. Copy to the board: ``scp `find ./ -name \*.ko` root@192.168.10.122:openwifi/``.
 4. On the board: `./wgd.sh` reloads the modules live. Make sure `system_top.bit.bin` is **not** in the directory unless you also want the FPGA image reloaded ([details](#reloading-driver-and-fpga-without-rebooting)).
-5. Check it loaded: `dmesg | tail -20` should show the driver initializing without symbol/version errors (if it does show them, see [the note on kernel mismatch](#rebuilding-the-driver)), and `ip a` should list `sdr0`.
-6. Reloading recreates `sdr0` from scratch, so restart whatever mode you were in: AP (`hostapd` / `fosdem.sh`), client (`wpa_supplicant`), or your monitor-mode setup ([Operating Modes](Operating-Modes.md)).
+5. Check it loaded: `dmesg | tail -20` should show the driver initializing without symbol or version errors (if it does show them, see [the note on kernel mismatch](#rebuilding-the-driver)), and `ip a` should list `sdr0`.
+6. Reloading recreates `sdr0` from scratch, so restart whatever mode you were in: AP (`hostapd` or `fosdem.sh`), client (`wpa_supplicant`), or your monitor-mode setup ([Operating Modes](Operating-Modes.md)).
 7. For changes that can affect the data path, rerun your throughput baseline (see the [iperf regression check](Link-Testing-with-iperf.md#regression-check-after-a-driver-or-fpga-change)).
 
 For print-style debugging, add `printk` calls in the driver and watch them live on the board with `dmesg -w` in a second ssh session.
@@ -97,7 +97,7 @@ Passing extra arguments to `make_all.sh` turns them into `#define` macros in `pr
 
 `wgd.sh` can reload the driver and/or FPGA live and switch between different builds with no reboot and no power cycle. Keep your on-board files current with `user_space/` to use it.
 
-**Driver only.** Ensure `system_top.bit.bin` is *not* in the directory. `wgd.sh` then loads just the `.ko` files.
+**Driver only:** Ensure `system_top.bit.bin` is *not* in the directory. `wgd.sh` then loads just the `.ko` files.
 
 !!! note "Forcing or skipping the FPGA reload"
     When `system_top.bit.bin` *is* present, whether `wgd.sh` reprograms the FPGA depends on the system. On Kuiper and OpenWrt it reloads the FPGA image, the historical default. On a Buildroot image it keeps the bitstream U-Boot already loaded when the RF chain is up, to avoid a redundant reprogram. Override either default explicitly with an environment variable:
@@ -107,7 +107,7 @@ Passing extra arguments to `make_all.sh` turns them into `#define` macros in `pr
     OPENWIFI_RELOAD_FPGA=1 ./wgd.sh   # force an FPGA reprogram from system_top.bit.bin
     ```
 
-**Driver + FPGA.** Generate the reloadable bitstream and put it beside the driver files (the `.xsa` input comes from the FPGA build, see [FPGA Development](FPGA-Development.md#updating-the-fpga-image-on-a-running-board)):
+**Driver and FPGA:** Generate the reloadable bitstream and put it beside the driver files (the `.xsa` input comes from the FPGA build, see [FPGA Development](FPGA-Development.md#updating-the-fpga-image-on-a-running-board)):
 
 ```bash
 cd openwifi/user_space
@@ -117,7 +117,7 @@ cd openwifi/user_space
 
 Then run `./wgd.sh` on the board as usual.
 
-**From a single package file (recommended).** `drv_and_fpga_package_gen.sh` also bundles everything into `drv_and_fpga.tar.gz` (driver `.ko`s, FPGA image, and related source). Rename it meaningfully per branch/variant and load it directly:
+**From a single package file (recommended):** `drv_and_fpga_package_gen.sh` also bundles everything into `drv_and_fpga.tar.gz` (driver `.ko`s, FPGA image, and related source). Rename it meaningfully per branch or variant and load it directly:
 
 ```bash
 ./wgd.sh ./drv_and_fpga_myvariant.tar.gz
@@ -125,13 +125,13 @@ Then run `./wgd.sh` on the board as usual.
 
 This makes it easy to keep, share, and switch between variants. To build a variant, either work on a separate branch or use conditional-compile arguments (driver `make_all.sh` extra arguments, FPGA Verilog macros). Rename the package to record which options are on. `drv_and_fpga_package_gen.sh` calls `make_all.sh` without extra arguments by default. If you rely on conditional-compile flags, add them there too.
 
-**From a target directory.** Put a driver+FPGA set in its own directory and load it explicitly, so different versions live in different directories:
+**From a target directory:** Put a driver+FPGA set in its own directory and load it explicitly, so different versions live in different directories:
 
 ```bash
 ./wgd.sh $TARGET_DIR
 ```
 
-**Full `wgd.sh` usage.** `wgd.sh` prints this at the start of every run. There is no dedicated help flag, so `./wgd.sh -h` prints the usage and then fails, because it treats `-h` as a missing directory.
+**Full `wgd.sh` usage:** `wgd.sh` prints this at the start of every run. There is no dedicated help flag, so `./wgd.sh -h` prints the usage and then fails, because it treats `-h` as a missing directory.
 
 - no argument: load the driver `.ko` files and the FPGA image (if `system_top.bit.bin` exists) from the current directory, with `test_mode=0`
 - a numeric first argument is assigned to `test_mode` (loads everything from the current directory)
@@ -163,7 +163,7 @@ A successful build finishes without errors, and the new binary lands at `~/openw
 
 ## Bulk update helpers
 
-For larger updates (kernel, modules, device tree, rootfs) there are paired host/board scripts:
+For larger updates (kernel, modules, device tree, rootfs) there are paired host and board scripts:
 
 - **Kernel + modules + device tree:** On the host, `prepare_kernel.sh`, `boot_bin_gen.sh`, and `transfer_kernel_image_module_to_board.sh`. On the board, `populate_kernel_image_module_reboot.sh` (run it again after the first reboot if the kernel *version* changed, so symlinks point at the new version). The whole flow, with the verification steps that get you back to a working `sdr0`, is written out in [Updating a board to a newly built kernel](Boot-Kernel-Device-Tree.md#updating-a-board-to-a-newly-built-kernel).
 - **Driver modules:** On the host, `make_all.sh` and `transfer_driver_userspace_to_board.sh`. On the board, `populate_driver_userspace.sh`. Despite the script names, only the driver `.ko` files are transferred, not the `user_space/` scripts. To update those, see [Upgrading a board to a new openwifi version](Boot-Kernel-Device-Tree.md#upgrading-a-board-to-a-new-openwifi-version).

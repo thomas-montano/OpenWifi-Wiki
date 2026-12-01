@@ -25,7 +25,7 @@ For the exact toolchain, kernel, and image versions these builds expect, see [Ve
 
 ## Host OS and packages
 
-- Ubuntu 18.04/20.04/22.04 LTS are the tested versions. Ubuntu 24.04 is untested but works with the `libtinfo5` workaround below.
+- Ubuntu 18.04, 20.04, and 22.04 LTS are the tested versions. Ubuntu 24.04 is untested but works with the `libtinfo5` workaround below.
 - **`libtinfo5`** for Vivado. On Ubuntu 24.04 the default `libtinfo6` does not work, so install `libtinfo5` manually:
 
     ```bash

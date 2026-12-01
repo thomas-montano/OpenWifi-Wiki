@@ -97,9 +97,9 @@ These are openwifi's published numbers.[^readme] The README gives the throughput
 |---|---|---|
 | TCP throughput (iperf) | 40–50 Mbps | 802.11n, A-MPDU on (best case)[^readme] |
 | UDP throughput (iperf) | ~50 Mbps | 802.11n, A-MPDU on (best case)[^readme] |
-| TX EVM | −38 dB | FMCOMMS2, 2.4 GHz, cable and over the air[^readme] |
-| RX sensitivity @ MCS0 | −92 dBm | FMCOMMS2, 2.4 GHz, cable and over the air[^readme] |
-| RX sensitivity @ MCS7 | −73 dBm | FMCOMMS2, 2.4 GHz, cable and over the air[^readme] |
+| TX EVM | −38 dB | FMCOMMS2 at 2.4 GHz, both by cable and over the air[^readme] |
+| RX sensitivity @ MCS0 | −92 dBm | FMCOMMS2 at 2.4 GHz, both by cable and over the air[^readme] |
+| RX sensitivity @ MCS7 | −73 dBm | FMCOMMS2 at 2.4 GHz, both by cable and over the air[^readme] |
 
 To measure throughput on your own link, see [Link Testing with iperf](Link-Testing-with-iperf.md).
 
@@ -115,7 +115,7 @@ openwifi is built to fit the **lowest-end supported FPGA (Xilinx Zynq-7020)**, s
 !!! note "These are openwifi-core numbers"
     The utilization above is for the openwifi design. A complete bitstream also includes peripheral logic (DMA, AXI interconnect, the ADI reference design, clocking), so the *total* device utilization is higher. The figures were published in the openwifi release notes. Later release notes link full `report_utilization` archives, `20220330084857-pre-release-report.zip` for `v1.3.0` and `openwifi-1.5.0-shahecheng-utilization.zip` for `v1.5.0`. Use them if you need the exact breakdown for a specific version.[^release]
 
-**Clock and speed grade.** The `openofdm_tx` core was optimized so the whole design closes timing at **100 MHz on the low-speed-grade 7020 (−1)**. Higher-grade parts run at 200 MHz. The release notes cite the Zynq-7035 in the faster speed grades −2 and −2L. The ZC706's Zynq-7045 offers the same 200 MHz option.[^release] The baseband clock is set by `NUM_CLK_PER_US` in `openwifi-hw/boards/openwifi.tcl` (default 100).[^tcl] Per-board options are in [Supported Boards](Supported-Boards.md#the-baseband-clock-per-board).
+**Clock and speed grade:** The `openofdm_tx` core was optimized so the whole design closes timing at **100 MHz on the low-speed-grade 7020 (−1)**. Higher-grade parts run at 200 MHz. The release notes cite the Zynq-7035 in the faster speed grades −2 and −2L. The ZC706's Zynq-7045 offers the same 200 MHz option.[^release] The baseband clock is set by `NUM_CLK_PER_US` in `openwifi-hw/boards/openwifi.tcl` (default 100).[^tcl] Per-board options are in [Supported Boards](Supported-Boards.md#the-baseband-clock-per-board).
 
 ### To generate exact numbers for your build
 
@@ -154,6 +154,6 @@ See [FPGA Development](FPGA-Development.md) for the build flow.
 [^frequent]: openwifi [`doc/app_notes/frequent_trick.md`](https://github.com/open-sdr/openwifi/blob/master/doc/app_notes/frequent_trick.md): how SIFS, DIFS, EIFS, slot time, CW, NAV, ACK, and retransmission are overridden or disabled.
 [^tcl]: openwifi-hw [`boards/openwifi.tcl`](https://github.com/open-sdr/openwifi-hw/blob/master/boards/openwifi.tcl): `NUM_CLK_PER_US`, the FPGA baseband-clock setting (default 100 MHz).
 [^release]: openwifi [GitHub Releases](https://github.com/open-sdr/openwifi/releases): FPGA resource-utilization, Fmax, and speed-grade statements (release v1.1.0 "taiyuan," full `report_utilization` archives in v1.3.0 and v1.5.0).
-[^std]: **IEEE 802.11**: values that follow from the standard for a 20 MHz OFDM PHY (FFT size, subcarrier counts, symbol and slot timing, legacy rate set), not from an openwifi-specific measurement.
+[^std]: **IEEE 802.11:** Values that follow from the standard for a 20 MHz OFDM PHY (FFT size, subcarrier counts, symbol and slot timing, legacy rate set), not from an openwifi-specific measurement.
 [^faq]: openwifi [FAQ & Resources](FAQ-and-Resources.md#frequently-asked-questions): AD9361 tuning from 70 MHz to 6 GHz, and A-MPDU and A-MSDU status.
 [^boards]: openwifi wiki [Supported Boards](Supported-Boards.md): per-board SoC, antenna capability, and baseband-clock options.

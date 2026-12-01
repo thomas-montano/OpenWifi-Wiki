@@ -12,7 +12,7 @@ Pick a board from [Supported Boards](Supported-Boards.md): the ZedBoard with an 
 
 ### Is openwifi a real Wi-Fi chip?
 
-openwifi is a full-stack Wi-Fi design that runs on FPGA-based SDR hardware rather than a fabricated ASIC. The FPGA behaves like a Wi-Fi chip: it presents a standard Linux Wi-Fi interface and interoperates with commercial devices. Every layer remains open and modifiable.
+openwifi is a full-stack Wi-Fi design that runs on FPGA-based SDR hardware rather than a fabricated ASIC. The FPGA behaves like a Wi-Fi chip. It presents a standard Linux Wi-Fi interface and interoperates with commercial devices. Every layer remains open and modifiable.
 
 ### Which 802.11 standards does it support?
 
@@ -85,7 +85,7 @@ You can also cite the code base:
 A categorized list of research using openwifi (Feature/System, TSN/Real-Time, CSI Sensing/Security, Wi-Fi & Cellular 5G/6G) is in [`doc/publications.md`](https://github.com/open-sdr/openwifi/blob/master/doc/publications.md). Highlights:
 
 - **The founding paper:** Jiao et al., [*openwifi: a free and open-source IEEE802.11 SDR implementation on SoC*](https://www.orca-project.eu/wp-content/uploads/sites/4/2020/03/openwifi-vtc-antwerp-PID1249076.pdf), VTC2020-Spring.
-- **CSI sensing & privacy:** The [CSI fuzzer work](https://doi.org/10.1145/3448300.3468255) (ACM WiSec 2021) and [*Privacy Protection in WiFi Sensing via CSI Fuzzing*](https://ieeexplore.ieee.org/abstract/document/10818006) (IEEE/ACM SEC 2024).
+- **CSI sensing and privacy:** The [CSI fuzzer work](https://doi.org/10.1145/3448300.3468255) (ACM WiSec 2021) and [*Privacy Protection in WiFi Sensing via CSI Fuzzing*](https://ieeexplore.ieee.org/abstract/document/10818006) (IEEE/ACM SEC 2024).
 - **Real-time and TDD:** A line of work on self-interference-free operation and critical TDD turnaround ([WoWMoM 2022](https://hdl.handle.net/1854/LU-8765231), [Computer Communications 2023](https://doi.org/10.1016/j.comcom.2023.06.026)).
 - **Wi-Fi 6 and OFDMA:** Experimental OFDMA and cross-technology interference studies ([INFOCOM 2024](https://ieeexplore.ieee.org/document/10620761), [EuCNC 2025](https://hdl.handle.net/1854/LU-01JZ0477NE4D3DQV6R8JCCBFJB)) and a best-paper award at ACM WiNTECH 2025 on [coordinated OFDMA with fiber backhaul](https://arxiv.org/abs/2507.10210).
 - **HLS transceiver design:** Accelerating FPGA Wi-Fi prototyping via High-Level Synthesis ([FCCM 2023](https://hdl.handle.net/1854/LU-01H54J3830HK78ZDAH29ZEDJHY), with a [longer version on arXiv](https://arxiv.org/abs/2305.13351)).
@@ -106,7 +106,7 @@ For setup and usage questions, search this wiki, especially [Getting Started](Ge
 
 Use the [openwifi issue tracker](https://github.com/open-sdr/openwifi/issues) for reproducible software bugs and the [openwifi-hw issue tracker](https://github.com/open-sdr/openwifi-hw/issues) for reproducible FPGA bugs. Search existing issues first, then include the board, software version, steps to reproduce, expected result, and actual result in a new report.
 
-- **Commercial support & advanced features:** <https://openwifi.tech>
+- **Commercial support and advanced features:** <https://openwifi.tech>
 - **Contributing:** See [Contributing to openwifi](Contributing-to-openwifi.md), with the `CONTRIBUTING.md` in each repo as the authoritative follow-up.
 
 ## Site analytics
