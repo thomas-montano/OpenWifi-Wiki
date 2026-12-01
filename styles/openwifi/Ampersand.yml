@@ -1,0 +1,8 @@
+# AGENTS.md: write "and", not "&", in prose, headings, nav labels, and link
+# text. An upstream name keeps its own spelling, so this is a warning.
+extends: existence
+message: "Write 'and' instead of '&'."
+level: warning
+nonword: true
+tokens:
+  - '(?<=\s)&(?=\s)'

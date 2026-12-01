@@ -1,0 +1,17 @@
+# AGENTS.md: plain, non-idiomatic American English. Each entry was found in
+# the wiki at least once. Google.Latin already handles "e.g." and "i.e.".
+extends: substitution
+message: "Use '%s' instead of '%s'."
+level: warning
+ignorecase: true
+# nonword lets the etc. entry end on its period, so every entry spells out
+# its own word boundaries.
+nonword: true
+swap:
+  '\bafterwards\b': afterward
+  '\btowards\b': toward
+  '\bamongst\b': among
+  '\bwhilst\b': while
+  '\beyeball\b': check
+  '\bno-op\b': does nothing
+  '\betc\.(?=[\s,;)]|$)': 'name the remaining items, or write "and others"'

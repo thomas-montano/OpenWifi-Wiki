@@ -20,6 +20,17 @@ The wiki is not the source of truth. When the wiki and an upstream repository di
 | [open-sdr/openwifi-hw-img](https://github.com/open-sdr/openwifi-hw-img) | Prebuilt bitstreams |
 | [open-sdr/openofdm](https://github.com/open-sdr/openofdm) | The OFDM receiver, vendored into openwifi-hw |
 
+## The wiki and the manual
+
+The openwifi FPGA Reference Manual (`thomas-montano/openwifi-manual`) has one chapter per FPGA IP core, currently `openofdm_rx`, `xpu`, and `rx_intf`. It is fixed at the upstream commits on its title page, while the wiki follows the current code. The manual's own `AGENTS.md` defines the split in full:
+
+- **Manual:** Reference about a covered core that a change to its RTL or build scripts would make wrong, such as ports, register fields, states, timing, and testbench settings and outputs.
+- **Wiki:** Everything a reader follows step by step, or that a change to tools, boards, or workflows would make wrong. That includes procedures, board setup, `sdrctl` and `side_ch_ctl` sessions, the system overview, troubleshooting, and the driver pages, because the manual has no driver chapter.
+
+Do not add new reference detail for a covered core. Say in the report or pull request that the manual needs it. Until the manual is released, keep the wiki's existing tables for these cores correct. When the wiki and the manual disagree, the upstream code decides. The manual links to `FPGA-Simulation.md`, `Troubleshooting.md`, and the `ack-timing-measurement` anchor in `Research-Features.md`, so do not rename them.
+
+The manual repository is private, so do not link to it yet. Once it is public with an official release, link to `https://github.com/thomas-montano/openwifi-manual/releases/latest/download/openwifi-fpga-manual.pdf`, never to the `draft` prerelease, and name the chapter and section in the link text. Then cut the overlapping reference in the wiki to what its procedures need: the `rx`, `xpu`, and `rx_intf` register tables, the `openofdm_rx` testbench reference in `FPGA-Simulation.md`, and the per-file detail in `FPGA-IP-Cores.md`.
+
 ## Repository layout
 
 - `mkdocs.yml`: the single source of truth for the site. Holds the theme, plugins, Markdown extensions, build validation, and the full `nav` tree that groups pages into sections (Home, Using openwifi, Developing, Research, App Notes, and Help and Support).
@@ -50,6 +61,14 @@ awk '/^[ \t]*```/{ if (inblock) { inblock=0; next } inblock=1; if ($0 ~ /^[ \t]*
 
 Any output is a failure. Each printed fence needs a language tag.
 
+CI also checks run-in labels. Run the same check locally:
+
+```bash
+awk '/^[ \t]*```/{ inblock = !inblock; next } !inblock && (/^[ \t]*([-*]|[0-9]+\.)[ \t]+\*\*[^*]+(\.\*\*|\*\*:)[ \t]/ || /^\*\*[^*]+\*\*:[ \t]/) { print FILENAME": line "FNR }' docs/*.md docs/*/*.md includes/*.md
+```
+
+Any output is a failure.
+
 Before reporting a docs change as done, grep the changed files for the punctuation and phrasing the hard rules ban. That means em dashes, semicolons in prose, contractions, run-in labels that end with a period or put the colon outside the bold, and the machine-written phrases listed below. Vale and the strict build catch some of this, but not all of it, so check directly rather than relying on either alone. Reread changed paragraphs and sections for awkward sentence length, repetitive openings, colon usage, missing Oxford commas, and unclear slash notation.
 
 On the maintainer's Windows machine, MkDocs is not on `PATH` and `python -m mkdocs` resolves to the wrong interpreter. Use the `py` launcher there:
@@ -68,7 +87,7 @@ The Material for MkDocs banner about MkDocs 2.0 printed before the real output i
 vale docs/ includes/
 ```
 
-`.vale.ini` tunes the rule set with a comment per rule. Rules that map to the hard rules below are errors (`openwifi.EmDash`, `Google.Semicolons`). `styles/openwifi/` holds project rules written for this wiki. `EmDash.yml` bans the em dash character in any context, which `Google.EmDash` cannot do because it only checks spacing around dashes. Rules that are structurally wrong for this content (acronym expansion, contractions, passive voice, heading casing and punctuation, text after colons) are off. `Vale.Terms` is off because it cannot handle sentence-start capitalization. The remaining output is suggestions and warnings, not a gate.
+`.vale.ini` tunes the rule set with a comment per rule. Rules that map to the hard rules below are errors (`openwifi.EmDash`, `Google.Semicolons`, `openwifi.BitFields`). `styles/openwifi/` holds project rules: `EmDash` bans the character anywhere, which `Google.EmDash` cannot do, `OxfordComma` checks lists of single words, and `BitFields`, `Ampersand`, and `PlainEnglish` check the notation and word rules below. Rules that are structurally wrong for this content (acronym expansion, contractions, passive voice, heading casing and punctuation, text after colons) are off. `Vale.Terms` is off because it cannot handle sentence-start capitalization. The remaining output is suggestions and warnings, not a gate.
 
 **Before opening a pull request, `vale docs/ includes/` must report zero errors on the pages you touched.** This applies to an interactive session and to an autonomous agent's headless run alike. If it reports any errors, fix them and run vale again to confirm they are gone before you open the pull request. Warnings and suggestions are not a gate and do not block a PR.
 
@@ -79,7 +98,7 @@ Domain vocabulary for the spell checker lives in `styles/config/vocabularies/ope
 Three GitHub Actions workflows in `.github/workflows/`:
 
 - `deploy.yml`: on push to `master` (only when `docs/`, `includes/`, `overrides/`, `mkdocs.yml`, `requirements.txt`, or the workflow itself change), runs `mkdocs build --strict` and publishes `site/` to GitHub Pages. One-time repo setup: **Settings → Pages → Source: GitHub Actions**.
-- `build-check.yml`: runs the same strict build on every pull request that touches a build input, so a broken link cannot look green until the deploy fails after merge. It also fails the build on any code fence without a language tag (an awk check), which MkDocs itself does not check. Keep its `paths` list in sync with `deploy.yml`.
+- `build-check.yml`: runs the same strict build on every pull request that touches a build input, so a broken link cannot look green until the deploy fails after merge. It also fails the build on any code fence without a language tag and on misplaced run-in label colons (two awk checks), which MkDocs itself does not check. Keep its `paths` list in sync with `deploy.yml`.
 - `sync-docs.yml`: daily scheduled job, also manually dispatchable with dry-run options, that polls the two source repositories via `.github/scripts/collect_changes.py`. When commits look documentation-relevant, it runs a headless Claude Code session that opens a pull request against this repo. It never pushes content to `master` and never merges. It only commits the updated `.github/sync-state.json`.
 
 ## Content conventions
@@ -91,10 +110,10 @@ Follow the hard rules and explicit formatting and naming requirements exactly. U
 - **No em dashes:** This applies to everything under `docs/` and `includes/`, to commit messages, and to this file, all of which currently contain zero. A spaced en dash or a `--` used as a pause counts as an em dash. Use a comma, a pair of commas, or a separate sentence instead.
 - **No semicolons in prose:** Split the clauses into two sentences, or use a bulleted list. This applies to everything under `docs/` and `includes/`, to commit messages, to comments inside code blocks, and to this file. Semicolons are fine where a language requires them (inline SVG `style` attributes, CSS, C, and shell or awk one-liners such as the fence check above).
 - **No forced line breaks in prose:** One paragraph, one bullet, or one table row is one line in the source file, however long it gets. Do not reflow text to a column width, and do not introduce a new hard-wrapped line. Let the editor soft-wrap it instead. This applies to everything under `docs/` and `includes/`, to commit messages, and to this file. It does not apply to code blocks, where line breaks are part of the code.
-- **Run-in labels end with a colon:** A bold label at the start of a list item ends with a colon inside the bold, as in `- **Tools:** Vivado 2022.2 with Vitis ...`. The text after the label starts with a capital letter. It can be a phrase or full sentences. In one list, give every item a label or none. A file name or link that starts a list item, the expansion that starts a glossary definition, and a short label inside a table cell need no bold. The text after such a label starts in lowercase, as in `- [Getting Started](Getting-Started.md): flashing a prebuilt image and first bring-up.`
+- **Run-in labels end with a colon:** A bold label at the start of a list item, a paragraph, or a footnote ends with a colon inside the bold, as in `- **Tools:** Vivado 2022.2 with Vitis ...`. The text after the label starts with a capital letter. It can be a phrase or full sentences. In one list, give every item a label or none. A file name or link that starts a list item, the expansion that starts a glossary definition, and a short label inside a table cell need no bold. The text after such a label starts in lowercase, as in `- [Getting Started](Getting-Started.md): flashing a prebuilt image and first bring-up.` A bold sentence inside a paragraph is not a label and keeps its period.
 - **Colons in sentences:** Apart from run-in labels, a colon has two uses. It ends a lead-in to a table, list, code block, or admonition. It also introduces a list or a value at the end of a sentence: "The commands assume the usual setup: sources on your PC, the board reachable at `192.168.10.122`, and the environment variables set." Never join two clauses with a colon. Write two sentences. Never use a colon in place of a semicolon or an em dash. A heading may use a colon when it clarifies the relationship between its parts. Keep a short series inline when bullets would add clutter.
 - **Oxford comma:** Put a comma before the "and" or "or" that ends a list of three or more items, as in "TX, RX, and DMA". `openwifi.OxfordComma` in Vale catches only lists of single words.
-- **Plain, non-idiomatic English:** Many readers are not native English speakers. Write "set up a server", not "stand up a server". Write "easy" or "simple", not "trivial". Do not use contractions. Write "for example" and "that is", not "e.g." and "i.e.". Use American spelling, as in "behavior" and "initialize".
+- **Plain, non-idiomatic English:** Many readers are not native English speakers. Write "set up a server", not "stand up a server". Write "easy" or "simple", not "trivial". Do not use contractions. Write "for example" and "that is", not "e.g." and "i.e.", and avoid "etc.". Write "and", not "&", except in an upstream name. Use American spelling, as in "behavior" and "initialize".
 - **Nothing that reads as machine-written:** State the fact and move on. Avoid all of the following.
   - Essay framing, such as "A recurring theme:", "It is worth noting that", "Crucially,", "Ultimately,", or "In essence,".
   - Dash asides and rhetorical build-ups.
@@ -129,7 +148,7 @@ The target is plain technical English of the kind found in a well-kept engineeri
 - Wrap file names, paths, commands, register names, and source symbols in backticks: `driver/hw_def.h`, `slv_reg13`, `xpu.v`.
 - Use exact upstream spelling for board names (`zed_fmcs2`, `zcu102_fmcs2`, `adrv9364z7020`) and for signal, module, and file names. Never invent or normalize them.
 - Write "IQ", "Msps", "RX", "TX", and "Wi-Fi", not "I/Q", "MSPS", "Rx", "Tx", and "WiFi". Keep the spelling of an upstream name or title, such as `rx_iq_intf` or the "WiFi CSI radar" app note.
-- Write hexadecimal as `0x14` and bit fields as `[23:16]`. Put a space between a number and its unit (`20 MHz`, `5.1 µs`).
+- Write hexadecimal as `0x14`, bit fields as `bits [23:16]`, and single bits as `bit 31`. Put a space between a number and its unit (`20 MHz`, `5.1 µs`).
 - New acronyms go in `includes/abbreviations.md` rather than being glossed inline on every page.
 - Page H1 is title case and matches the nav label closely. Section headings (H2, H3) are sentence case.
 - Prefer tables for anything with more than two parallel facts (register maps, per-board differences, version pins).

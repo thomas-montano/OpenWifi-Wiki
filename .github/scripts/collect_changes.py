@@ -493,6 +493,16 @@ def render_prompt(repo_result, context_path, dry_run=False):
            page is needed, add it to the `nav` in `mkdocs.yml` in the same change,
            because a page missing from the nav is invisible on the site.
 
+           The `openofdm_rx`, `xpu`, and `rx_intf` cores also have a reference
+           manual, and "The wiki and the manual" in AGENTS.md sets out which
+           content belongs where. For a change to one of these cores, keep any
+           existing wiki table or description of the core correct, but do not
+           add new reference detail such as a port table, the full field list
+           of a register, or internal timing. If the change affects that kind
+           of detail, say in the pull request description that the openwifi
+           FPGA Reference Manual needs the same update. The manual is not yet
+           public, so do not link to it.
+
         6. Make the edits on a new branch named exactly:
 
                %s

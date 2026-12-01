@@ -52,4 +52,18 @@ jobs:
             echo "$bad"
             exit 1
           fi
+      # AGENTS.md requires a bold run-in label to end with a colon inside the
+      # bold. Vale cannot see where bold text sits, so fail on a list item
+      # label that ends with a period ("- **Label.** text") and on a list item
+      # or paragraph label with the colon outside the bold ("**Label**: text").
+      # A paragraph that opens with a bold sentence ending in a period is
+      # allowed, so that form is not checked. Code blocks are skipped.
+      - name: Check run-in labels end with a colon inside the bold
+        run: |
+          bad=$(awk '/^[ \t]*```/{ inblock = !inblock; next } !inblock && (/^[ \t]*([-*]|[0-9]+\.)[ \t]+\*\*[^*]+(\.\*\*|\*\*:)[ \t]/ || /^\*\*[^*]+\*\*:[ \t]/) { print FILENAME": line "FNR }' docs/*.md docs/*/*.md includes/*.md)
+          if [ -n "$bad" ]; then
+            echo "Run-in labels that do not end with a colon inside the bold:"
+            echo "$bad"
+            exit 1
+          fi
       - run: mkdocs build --strict

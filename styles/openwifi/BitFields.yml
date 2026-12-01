@@ -1,0 +1,10 @@
+# AGENTS.md: write bit fields as [23:16] and single bits as "bit 31". Catches
+# the older "bits31-16", "bits 6-0", and "bit31" forms. Code spans and code
+# blocks are not checked, so register names such as slv_reg13 are safe.
+extends: existence
+message: "Write '%s' as 'bits [31:16]' for a field or 'bit 31' for one bit."
+level: error
+ignorecase: true
+tokens:
+  - 'bits? ?\d+ ?[-–] ?\d+'
+  - 'bits?\d+'
