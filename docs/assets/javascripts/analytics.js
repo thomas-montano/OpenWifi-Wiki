@@ -42,9 +42,14 @@
     });
   }
 
-  function event(name, title) {
-    // Count each action. GoatCounter otherwise deduplicates events by session.
-    send({ p: name, t: title || name, e: '1', ns: '1' });
+  function event(name, title, inSession) {
+    // ns=1 stores the event without a session, so every click counts as a visit.
+    // Without it the event joins the reader's session (UA + IP, 8 hours) and can be
+    // read next to their page views in the export, but a repeat in the same session
+    // is stored without counting as a new visit.
+    const fields = { p: name, t: title || name, e: '1' };
+    if (!inSession) fields.ns = '1';
+    send(fields);
   }
 
   function referringHost() {
@@ -110,11 +115,19 @@
     let used = false;
     const reported = new Set();
 
-    function reportOnce(kind) {
+    function reportOnce(kind, target) {
       const term = searchTerm(input.value);
-      if (!term || reported.has(kind + term)) return;
-      event('search:' + kind + ':' + term, 'search:' + kind);
-      reported.add(kind + term);
+      const key = kind + term + (target || '');
+      if (!term || reported.has(key)) return;
+      // Search events stay in the session so a search can be matched to the pages around it.
+      event('search:' + kind + ':' + term + (target ? ' > ' + target : ''), 'search:' + kind, true);
+      reported.add(key);
+    }
+
+    function resultTarget(link) {
+      // Page and section only: the ?h= highlight query repeats the search term.
+      const url = new URL(link.href, location.href);
+      return (url.pathname.replace(/^\/OpenWifi-Wiki/, '') + url.hash).slice(0, 150);
     }
 
     function reportOutcome() {
@@ -131,7 +144,7 @@
         return;
       }
       if (!used) {
-        event('search:used');
+        event('search:used', null, true);
         used = true;
       }
     });
@@ -145,7 +158,8 @@
     });
     // Material opens the top result on Enter by clicking it, so this also counts keyboard selections.
     document.addEventListener('click', function (click) {
-      if (click.target instanceof Element && click.target.closest('.md-search-result a[href]')) reportOnce('click');
+      const link = click.target instanceof Element && click.target.closest('.md-search-result a[href]');
+      if (link) reportOnce('click', resultTarget(link));
     });
   }
 
