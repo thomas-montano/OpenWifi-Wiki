@@ -8,6 +8,8 @@ description: 'sdrctl reference for openwifi: FPGA register access, TX power and 
 
 All commands run **on the board**, from the `openwifi` directory.
 
+`sdrctl` does not set up the link itself. The SSID, channel, band, and security come from the config files described in [hostapd and wpa_supplicant](hostapd-and-wpa_supplicant.md). The 802.11n features that change throughput, such as aggregation and short GI, are covered in [Wi-Fi 4 and Wi-Fi 6 Features](Wi-Fi-4-and-Wi-Fi-6.md).
+
 ## Command forms
 
 **Parameters** (high-level settings like time slices):
@@ -65,7 +67,7 @@ By default Linux's `minstrel_ht` picks the rate. To pin it:
 ./sdrctl dev sdr0 set reg drv_tx 1 N   # HT:     0=auto, 4..11 = 6.5,13,19.5,26,39,52,58.5,65 Mbps
 ```
 
-For HT short-GI, add 16 to `N`.
+For HT [short GI](Wi-Fi-4-and-Wi-Fi-6.md#short-guard-interval), add 16 to `N`. The [HT rate table](Wi-Fi-4-and-Wi-Fi-6.md#the-ht-rate-table) lists the modulation and rate of each MCS. To confirm which rate a received frame actually used, see [Checking what is on the air](Wi-Fi-4-and-Wi-Fi-6.md#checking-what-is-on-the-air).
 
 ### RX gain
 
@@ -163,7 +165,7 @@ AD9361 retuning can emit unwanted TX and disrupt cable tests and background scan
 ./set_restrict_freq.sh 0        # remove the lock
 ```
 
-To run at a **non-standard frequency** anywhere from 70 MHz to 6 GHz, first bring the system up normally on the nearest legal Wi-Fi channel. Lock it with `set_restrict_freq.sh` so the upper layers stop scanning. Then override the actual RF frequency:
+To run at a **non-standard frequency** anywhere from 70 MHz to 6 GHz, first bring the system up normally on the nearest legal Wi-Fi channel. On an AP, you set that channel in `hostapd-openwifi.conf`, as described in [hostapd and wpa_supplicant](hostapd-and-wpa_supplicant.md#when-you-have-to-edit-them). Lock it with `set_restrict_freq.sh` so the upper layers stop scanning. Then override the actual RF frequency:
 
 ```bash
 ./sdrctl dev sdr0 set reg rf 1 3500    # TX frequency → 3.5 GHz

@@ -110,7 +110,7 @@ Check the shipped files on your own board before assuming defaults, because they
 
 Most openwifi work never touches these files. These are the cases that do.
 
-**Changing channel or band:** The demo defaults to channel 36 in 5 GHz. A 2.4 GHz-only client cannot see it. Edit the channel and `hw_mode` in `hostapd-openwifi.conf` and re-run `fosdem.sh`. This is the single most common edit, and it is called out in [Getting Started](Getting-Started.md#4-start-the-access-point) for that reason.
+**Changing channel or band:** The demo defaults to channel 36 in 5 GHz. A 2.4 GHz-only client cannot see it. Edit the channel and `hw_mode` in `hostapd-openwifi.conf` and re-run `fosdem.sh`. This is the single most common edit, and it is called out in [Getting Started](Getting-Started.md#4-start-the-access-point) for that reason. For a frequency outside the Wi-Fi channels, bring the AP up on the nearest channel and retune it with [`sdrctl`](sdrctl-and-Runtime-Control.md#frequency-locking-and-arbitrary-tuning).
 
 **Turning security on or off:** Standard hostapd `wpa`, `wpa_passphrase`, and `wpa_key_mgmt` settings, matched by `psk` and `key_mgmt` on the client side. A minimal WPA2 stanza for `hostapd-openwifi.conf`:
 

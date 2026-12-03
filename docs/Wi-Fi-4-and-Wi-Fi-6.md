@@ -103,6 +103,8 @@ Wi-Fi 6 is different. It reworks the OFDM numerology and adds OFDMA, which subdi
 
 With everything supported switched on, the theoretical PHY ceiling is **72.2 Mbps** (MCS 7 with short GI). The step-by-step derivation is on the [Architecture page](Architecture.md#what-openwifi-implements-of-80211agn). Measured throughput reaches 40 to 50 Mbps TCP and about 50 Mbps UDP with aggregation on.[^readme]
 
+On an AP, 802.11n itself is switched on or off in the hostapd config. To force legacy 802.11a/g, for example to tell an 11n problem apart from an RF problem, run `fosdem-11ag.sh` or set `ieee80211n=0`. See [hostapd and wpa_supplicant](hostapd-and-wpa_supplicant.md#when-you-have-to-edit-them).
+
 ### The HT rate table
 
 openwifi supports all eight single-stream MCS indices at 20 MHz:[^std]
@@ -279,7 +281,7 @@ For controlled experiments you usually want a fixed rate instead of `minstrel_ht
 ./sdrctl dev sdr0 set reg drv_tx 1 0       # back to auto
 ```
 
-Values 4 through 11 select MCS 0 through 7. Register 0 does the same for legacy (non-HT) rates. The full table is in the [sdrctl register reference](sdrctl-and-Runtime-Control.md#drv_tx-driver-tx).
+Values 4 through 11 select MCS 0 through 7. Register 0 does the same for legacy (non-HT) rates. The full table is in the [sdrctl register reference](sdrctl-and-Runtime-Control.md#drv_tx-driver-tx). The same page covers the other runtime settings that decide which MCS a link can hold, such as [TX power and attenuation](sdrctl-and-Runtime-Control.md#tx-power-and-attenuation), [RX gain](sdrctl-and-Runtime-Control.md#rx-gain), and the [CCA threshold](sdrctl-and-Runtime-Control.md#cca-threshold-listen-before-talk).
 
 In monitor mode, `inject_80211 -m n -r <0..7>` selects the MCS per injected frame instead.
 
